@@ -27,11 +27,24 @@ const INTEGRATION_BRANCHES = ["develop", "main", "master"];
 const SELF_BYTES = fs.readFileSync(fileURLToPath(import.meta.url));
 
 const SECRET_RULES = [
-  ["private key", /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/],
+  ["private key", /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----/],
   ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
   ["GitHub token", /\bgh[pousr]_[A-Za-z0-9]{36,}\b/],
   ["LLM API key", /\bsk-(?:ant-)?[A-Za-z0-9_-]{32,}/],
   ["Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
+  ["Stripe live key", /\b[rs]k_live_[0-9A-Za-z]{20,}/],
+  ["Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
+  ["JWT", /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
+  // Placeholders (password, changeme, xxx, ***, <pw>, ${PW}, %s) are not secrets.
+  [
+    "password in URL",
+    /\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/"'`]+:(?!(?:password|pass|pwd|secret|changeme|x+|\*+)@)(?![<$%{])[^\s:@/"'`]{3,}@/i,
+  ],
+  // Needs a letter and a digit, 12+ chars, no spaces: real keys, not UI labels.
+  [
+    "hardcoded secret",
+    /\b(?:password|passwd|pwd|secret|api_?key|access_?token|auth_?token|client_?secret)["']?\s*[:=]\s*["'](?=[^"'\s]*\d)(?=[^"'\s]*[A-Za-z])[^"'\s]{12,}["']/i,
+  ],
 ];
 
 const JS_RULES = [
@@ -40,13 +53,24 @@ const JS_RULES = [
   ["shell -c with template string", /["'](?:ba)?sh["']\s*,\s*\[\s*["']-l?c["']\s*,\s*`/],
   ["eval", /(?<![.\w])eval\s*\(/],
   ["new Function", /\bnew Function\s*\(/],
+  // A plain string literal ("" or "<br>") is fine; anything built is not.
+  ["HTML sink (innerHTML / outerHTML)", /\.(?:inner|outer)HTML\s*\+?=(?!\s*["'][^"'$]*["']\s*;?\s*$)/],
+  ["HTML sink", /\.insertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|\bdangerouslySetInnerHTML\b/],
+  ["SQL built from a string", /\.(?:query|execute|raw|unsafe)\s*\(\s*(?:`[^`]*\$\{|["'][^"']*["']\s*\+)/],
+  ["TLS check off", /\brejectUnauthorized\s*:\s*false\b|\bNODE_TLS_REJECT_UNAUTHORIZED\b/],
 ];
 
 const PY_RULES = [
   ["shell=True", /\bshell\s*=\s*True\b/],
   ["os.system / os.popen", /\bos\.(?:system|popen)\s*\(/],
   ["eval / exec", /(?<![.\w])(?:eval|exec)\s*\(/],
+  ["unsafe deserialization", /\b(?:pickle|cPickle|marshal|dill)\.loads?\s*\(|\byaml\.(?:unsafe_)?load(?:_all)?\s*\((?![^)]*SafeLoader)/],
+  ["SQL built from a string", /\.execute(?:many)?\s*\(\s*(?:f["']|["'][^"']*["']\s*(?:%|\+|\.format\b))/],
+  ["TLS check off", /\bverify\s*=\s*False\b/],
 ];
+
+// Real env files; examples and templates are meant to be committed.
+const ENV_FILE = /^\.env(?:\.(?!example$|sample$|template$|dist$)[\w.-]+)?$/;
 
 const CODE_RULES = {
   ".js": JS_RULES,
@@ -147,6 +171,9 @@ export function scanFiles(repoRoot, files) {
       continue; // deleted in the working tree
     }
     if (buf.includes(0) || buf.equals(SELF_BYTES)) continue; // binary, or this gate
+    if (ENV_FILE.test(path.basename(rel)) && (!only || only.size)) {
+      findings.push({ file: rel, line: 1, rule: "env file committed (add it to .gitignore)" });
+    }
     const rules = [...SECRET_RULES, ...(CODE_RULES[path.extname(rel).toLowerCase()] || [])];
     const lines = buf.toString("utf8").split("\n");
     lines.forEach((text, i) => {

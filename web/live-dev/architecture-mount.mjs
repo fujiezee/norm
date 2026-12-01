@@ -435,6 +435,7 @@ export async function mountArchitectureDiagram(host, opts = {}) {
   const shadow = host.shadowRoot || host.attachShadow({ mode: "open" });
   host._archify = null;
 
+  // security-scan: allow Archify HTML generated locally from the diagram, not model text
   shadow.innerHTML = `
     ${styleHtml}
     <div

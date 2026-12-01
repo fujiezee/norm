@@ -14,7 +14,7 @@ documents a change.
 | **L2** | Integration / product acceptance at changed boundaries | project acceptance or integration suite | When boundaries or core paths change |
 | **L3** | Automated E2E / protocol smoke for user-visible paths | **`npm run test:live`** (live desk shell + `/api/validate` gate; mock LLM, no paid API) | When live desk UI / protocol UX changes |
 | **L4** | Manual account / device path when automation cannot cover auth or real data | documented steps in the Brief | When UI/auth and no automated substitute |
-| **SEC** | Secret scan + risky-pattern rules on the lines the job added (JS/TS, Python; secrets in any file) | **`node .norm/hooks/security-gate.mjs`** (whole repo: `--all`; this repo: `npm run security`, and CI also runs semgrep and gitleaks) | Every code change (seconds); enforced by the accept gates |
+| **SEC** | Secret scan (API keys, tokens, JWTs, private keys, URL passwords, hardcoded secrets, committed `.env`) + risky code (JS/TS and Python: shell strings, eval, HTML sinks, SQL from strings, unsafe deserialization, TLS off) on the lines the job added | **`node .norm/hooks/security-gate.mjs`** (whole repo: `--all`; this repo: `npm run security`, and CI also runs semgrep and gitleaks) | Every code change (seconds); enforced by the accept gates |
 
 IDE Browser / MCP exploration is **optional discovery**. It does **not** replace
 L3 when `npm run test:live` covers the touched path.
