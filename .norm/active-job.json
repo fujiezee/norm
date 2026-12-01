@@ -1,5 +1,5 @@
 {
-  "feature": "322-gate-cache-ignore",
-  "branch": "fix/gate-cache-ignore",
-  "worktree": ".worktree/fix-gate-cache-ignore"
+  "feature": "323-verify-no-forge",
+  "branch": "fix/verify-no-forge",
+  "worktree": ".worktree/fix-verify-no-forge"
 }
