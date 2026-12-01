@@ -82,7 +82,9 @@ Every repo keeps a short contract at `.norm/memory/verify.json`:
 An accepted stamp only counts when those commands pass on the current commit.
 `norm check` or `node .norm/hooks/verify-gate.mjs` runs them in the checkout and
 stores the result in the Brief (`verify-gate.json`, keyed by commit and command
-list); stop hooks only read it, because hosts kill slow hooks. Uncommitted
+list); stop hooks only read it, because hosts kill slow hooks. `norm check`
+never reads that file and always runs the commands again: the agent can write
+it, so the stop hook's read is a nudge and `norm check` is the verdict. Uncommitted
 changes outside `.norm/` must be committed first. A failure, a missing or
 invalid contract, or no run on this commit keeps the job open. The commands
 committed on the integration branch win, so a job branch cannot weaken them;
@@ -106,6 +108,12 @@ committed on the integration branch; a job branch cannot waive its own gate.
 Accepted risk: the verify gate and `norm handoff --run` run commands from the
 repo's own `.norm/memory/verify.json` / `.norm/handoff.json` through a shell.
 That is the same trust as npm scripts: whoever can edit the repo can run code.
+
+Accepted risk: the agent runs as the same OS user, so any file it can write
+(`verify-gate.json`, `review.md`, `delivery.json`) can be forged; signing
+would not help, because it can read the key. What it cannot fake: `norm check`
+re-running the verify commands, CI on a pushed branch (PR mode), and a human
+reading `review.md`.
 
 Dependency audit (`npm audit --audit-level=high`) joins SEC when the package
 gains its first dependency; today it has none and no lockfile.

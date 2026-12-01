@@ -77,7 +77,8 @@ gates work whenever Claude Code or Cursor runs the Norm rules.
    branch can turn the gate off.
 2. **Tests.** The commands in `.norm/memory/verify.json` pass on the current
    commit. `norm check` or `node .norm/hooks/verify-gate.mjs` runs them and
-   stores the result; stop hooks read it. The commands committed on the
+   stores the result; stop hooks read it. `norm check` always runs them again
+   and never trusts the stored result. The commands committed on the
    integration branch win, so a job cannot weaken them. Docs-only repos set
    `{ "waiver": "docs-only" }` explicitly.
 3. **Code review.** Employees code the Ponytail way (smallest complete

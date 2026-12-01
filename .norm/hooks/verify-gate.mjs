@@ -8,7 +8,9 @@
  *
  * Stop hooks never run commands (hosts kill slow hooks); they read the result
  * this CLI or `norm check` stored in the Brief as verify-gate.json, keyed by
- * commit and command list.
+ * commit and command list. `norm check` and this CLI always run the commands
+ * and never read that file: the agent can write it, so only a fresh run is a
+ * verdict.
  *
  * The command list committed on the integration branch wins, so a job cannot
  * weaken its own tests; the job's own verify.json counts only when that branch
@@ -124,11 +126,13 @@ export function verifyStatus(featureDir, repoRoot, { run = false, branch = "" } 
   if (!head) return { result: "dirty" };
   const key = `${head}\n${contract.commands.join("\n")}`;
   const file = path.join(featureDir, RESULT_FILE);
-  const stored = readJson(file);
-  if (stored?.key === key && stored.result === "pass") return { result: "pass" };
   if (!run) {
-    return stored?.key === key ? { result: "fail", failed: stored.failed } : { result: "pending" };
+    // Hooks only read: the agent can write this file, so it is a nudge, not the verdict.
+    const stored = readJson(file);
+    if (stored?.key !== key) return { result: "pending" };
+    return stored.result === "pass" ? { result: "pass" } : { result: "fail", failed: stored.failed };
   }
+  // run (norm check, the CLI): never trust the stored result; it may be forged.
   const results = runVerifyCommands(repoRoot, contract.commands, contract.timeoutSec);
   const failed = results.find((r) => r.exitCode !== 0);
   const out = { key, result: failed ? "fail" : "pass", ranAt: new Date().toISOString(), ...(failed ? { failed } : {}) };
