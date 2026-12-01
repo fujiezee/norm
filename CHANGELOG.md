@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fix: gate result caches no longer dirty the checkout
+
+- `norm init` / `update` add `.norm/specs/*/verify-gate.json` and `.norm/specs/*/pr-gate.json` to `.gitignore`, so a stored gate result no longer leaves untracked files or blocks `git worktree remove`
+
 ### Breaking: Norm FDE web desk removed
 
 - `norm live` and the web desk at http://127.0.0.1:8787 are gone, along with its chat, dispatch, multi-worker orchestration, desk deploy (Cloudflare / Alibaba Cloud / AWS), deliverables page and architecture diagrams. Norm runs inside Claude Code, Cursor and the other editors `norm init` supports. `norm live` now says so and exits 1; data under `~/.norm/live` is left untouched

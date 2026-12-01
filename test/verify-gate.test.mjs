@@ -107,3 +107,26 @@ test("verify gate: a merged job is not re-demanded on develop", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("init ignores gate result caches once", () => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "norm-ignore-"));
+  try {
+    git(dir, "init", "-q", "-b", "develop");
+    for (let i = 0; i < 2; i++) {
+      const r = spawnSync(process.execPath, [CLI, "init", dir], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+    }
+    const lines = fs.readFileSync(path.join(dir, ".gitignore"), "utf8").split("\n");
+    for (const line of [".worktree/", ".norm/specs/*/verify-gate.json", ".norm/specs/*/pr-gate.json"]) {
+      assert.equal(lines.filter((l) => l === line).length, 1, line);
+    }
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "init");
+    fs.mkdirSync(path.join(dir, ".norm", "specs", JOB), { recursive: true });
+    fs.writeFileSync(path.join(dir, ".norm", "specs", JOB, "verify-gate.json"), "{}\n");
+    fs.writeFileSync(path.join(dir, ".norm", "specs", JOB, "pr-gate.json"), "{}\n");
+    assert.equal(git(dir, "status", "--porcelain"), "");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
