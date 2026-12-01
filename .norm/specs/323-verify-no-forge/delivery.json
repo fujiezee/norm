@@ -1,0 +1,6 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T21:06:45Z",
+  "summary": "norm check always reruns verify.json commands and never trusts the stored verify-gate.json; stop hooks still read it as a nudge.",
+  "verification": { "commands": ["npm test", "npm run security", "norm check"], "result": "41 pass; scan clean; forged-pass test fails without the change. Review Round 1 Ship." }
+}
