@@ -11,7 +11,8 @@ The security gate catches the common secret formats and risky code it missed
   connection URLs (placeholders excluded), hardcoded `password` / `secret` /
   `api_key` / token values (12+ chars with a letter and a digit), all private
   key headers (incl. PGP, encrypted).
-- Committed `.env` / `.env.*` files (examples and templates excluded).
+- Committed `.env` and `.local` env files (`.env.local`, `.env.*.local`);
+  other env files are read line by line by the secret rules.
 - JS/TS: built `innerHTML` / `outerHTML`, `insertAdjacentHTML`,
   `document.write`, `dangerouslySetInnerHTML`, SQL built from strings,
   TLS verification off.

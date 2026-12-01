@@ -5,7 +5,7 @@
 ### Feat: security gate catches more
 
 - Secrets: Stripe live keys, Google API keys, JWTs, passwords inside connection URLs (placeholders such as `password` or `${PW}` are ignored), hardcoded `password` / `secret` / `api_key` / token values, and every private key header including PGP
-- Committed `.env` files (`.env.example` and other templates are fine)
+- Committed `.env` and `.env.local` / `.env.*.local` files; `.env.development` and similar framework files are read line by line instead
 - JS/TS: HTML built into `innerHTML` / `outerHTML`, `insertAdjacentHTML`, `document.write`, `dangerouslySetInnerHTML`; SQL built from strings; TLS verification turned off
 - Python: `pickle` / `marshal` / `dill` loads, `yaml.load` without `SafeLoader`, SQL built from strings, `verify=False`
 

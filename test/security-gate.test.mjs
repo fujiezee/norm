@@ -234,6 +234,8 @@ test("rule table: each pattern hits, look-alikes do not", () => {
     ["a.js", J("db.query(`SELECT * FROM t WHERE id = $|{id}`);"), "SQL built from a string"],
     ["a.js", J('db.query("SELECT * FROM t WHERE id = $1", [id]);'), null],
     ["a.js", J("https.get(u, { rejectUnauthorized|: false });"), "TLS check off"],
+    ["a.js", J('process.env.NODE_TLS_REJECT_|UNAUTHORIZED = "0";'), "TLS check off"],
+    ["a.js", J("delete process.env.NODE_TLS_REJECT_|UNAUTHORIZED;"), null],
     ["a.py", J("data = pickle.lo|ads(blob)"), "unsafe deserialization"],
     ["a.py", J("cfg = yaml.lo|ad(f)"), "unsafe deserialization"],
     ["a.py", J("cfg = yaml.lo|ad(f, Loader=yaml.SafeLoader)"), null],
@@ -258,10 +260,14 @@ test("rule table: each pattern hits, look-alikes do not", () => {
       const got = securityStatus(dir, { all: true }).findings.filter((f) => f.file === rel).map((f) => f.rule);
       assert.deepEqual(got, expected ? [expected] : [], `${rel}: ${line}`);
     });
-    write(dir, ".env", "A=1\n");
-    write(dir, ".env.example", "A=\n");
-    const env = securityStatus(dir, { all: true }).findings.filter((f) => f.file.startsWith(".env"));
-    assert.deepEqual(env.map((f) => f.file), [".env"]);
+    for (const name of [".env", ".env.local", ".env.development.local", ".env.development", ".env.example"]) {
+      write(dir, `env/${name}`, "A=1\n");
+    }
+    write(dir, "env2/.env", "# security-scan" + ": allow public defaults only\nA=1\n");
+    const status = securityStatus(dir, { all: true });
+    const env = status.findings.filter((f) => f.file.startsWith("env")).map((f) => f.file).sort();
+    assert.deepEqual(env, ["env/.env", "env/.env.development.local", "env/.env.local"]);
+    assert.ok(status.allowed.some((a) => a.file === "env2/.env"));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

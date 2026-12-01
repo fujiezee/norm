@@ -57,7 +57,7 @@ const JS_RULES = [
   ["HTML sink (innerHTML / outerHTML)", /\.(?:inner|outer)HTML\s*\+?=(?!\s*["'][^"'$]*["']\s*;?\s*$)/],
   ["HTML sink", /\.insertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|\bdangerouslySetInnerHTML\b/],
   ["SQL built from a string", /\.(?:query|execute|raw|unsafe)\s*\(\s*(?:`[^`]*\$\{|["'][^"']*["']\s*\+)/],
-  ["TLS check off", /\brejectUnauthorized\s*:\s*false\b|\bNODE_TLS_REJECT_UNAUTHORIZED\b/],
+  ["TLS check off", /\brejectUnauthorized\s*:\s*false\b|\bNODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0\b/],
 ];
 
 const PY_RULES = [
@@ -69,8 +69,9 @@ const PY_RULES = [
   ["TLS check off", /\bverify\s*=\s*False\b/],
 ];
 
-// Real env files; examples and templates are meant to be committed.
-const ENV_FILE = /^\.env(?:\.(?!example$|sample$|template$|dist$)[\w.-]+)?$/;
+// Local env files hold secrets; frameworks commit .env.development etc. on
+// purpose, and the secret rules still read those line by line.
+const ENV_FILE = /^\.env(?:\.[\w.-]*)?\.local$|^\.env$/;
 
 const CODE_RULES = {
   ".js": JS_RULES,
@@ -171,11 +172,14 @@ export function scanFiles(repoRoot, files) {
       continue; // deleted in the working tree
     }
     if (buf.includes(0) || buf.equals(SELF_BYTES)) continue; // binary, or this gate
+    const lines = buf.toString("utf8").split("\n");
     if (ENV_FILE.test(path.basename(rel)) && (!only || only.size)) {
-      findings.push({ file: rel, line: 1, rule: "env file committed (add it to .gitignore)" });
+      const hit = { file: rel, line: 1, rule: "env file committed (add it to .gitignore)" };
+      const allow = ALLOW.exec(lines[0]);
+      if (allow) allowed.push({ ...hit, reason: allow[1].trim() });
+      else findings.push(hit);
     }
     const rules = [...SECRET_RULES, ...(CODE_RULES[path.extname(rel).toLowerCase()] || [])];
-    const lines = buf.toString("utf8").split("\n");
     lines.forEach((text, i) => {
       if (only && !only.has(i + 1)) return;
       const allow = ALLOW.exec(text) || ALLOW.exec(lines[i - 1] || "");
