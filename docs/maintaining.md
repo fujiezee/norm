@@ -24,8 +24,9 @@ Day-to-day work integrates on **`develop`**. See
 
 | Level | Command |
 |---|---|
-| L0 | `node --check bin/norm-live.mjs` (and other touched files) |
-| L3 (live desk) | `npm run test:live` |
+| L0 | `node --check bin/norm.mjs` (and other touched files) |
+| L1 | `npm test` |
+| SEC | `npm run security` |
 
 Details: [`.norm/memory/testing.md`](../.norm/memory/testing.md).
 

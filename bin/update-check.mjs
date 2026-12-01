@@ -1,5 +1,5 @@
 /**
- * npm latest check + self-update helpers for Norm CLI / live desk.
+ * npm latest check + self-update helpers for the Norm CLI.
  * Default: notify only. Never auto-install without `norm self-update`.
  */
 

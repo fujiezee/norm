@@ -174,8 +174,7 @@ export function verifyInstructions(status) {
 
 function activeFeatureDir(repoRoot) {
   const active = readJson(path.join(repoRoot, ".norm", "active-job.json"));
-  const rel = active?.specDir || (active?.feature ? path.join(".norm", "specs", String(active.feature)) : "");
-  return rel ? path.join(repoRoot, rel) : "";
+  return active?.feature ? path.join(repoRoot, ".norm", "specs", String(active.feature)) : "";
 }
 
 // realpath: a symlinked or space-containing path must still run.

@@ -3,7 +3,7 @@
  * Security gate. An accepted stamp only counts when the lines the job added
  * carry no committed secret or risky code pattern. Old code the job did not
  * touch never blocks. Shared by `norm check` / stop hooks (via review-gate.mjs
- * jobGate) and the FDE desk.
+ * jobGate).
  *
  *   node .norm/hooks/security-gate.mjs         # lines this job added
  *   node .norm/hooks/security-gate.mjs --all   # every line in the repo

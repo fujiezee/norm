@@ -193,19 +193,6 @@ test("a stale review after Ship starts a new round cycle", () => {
   assert.match(reviewInstructions("/b", { result: "fix", round: 1, verdict: "fix 1" }), /Round: 2/);
 });
 
-test("stop hook finds FDE-dispatched jobs (active-job.json specDir)", () => {
-  const { dir } = acceptedRepo();
-  try {
-    fs.writeFileSync(
-      path.join(dir, ".norm", "active-job.json"),
-      JSON.stringify({ specDir: `.norm/specs/${JOB}`, source: "live-dispatch" }),
-    );
-    assert.equal(JSON.parse(runHook("claude", dir).stdout).decision, "block");
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});
-
 test("after merge the base branch holds other jobs' code: review stays current there", () => {
   const { dir, feature, head } = acceptedRepo();
   try {

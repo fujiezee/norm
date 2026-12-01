@@ -127,7 +127,8 @@ export function reviewInstructions(featureDir, status) {
 /**
  * Everything an accepted stamp needs: no risky lines added, verify commands
  * passing on this commit, a passing review, then (PR mode) a merged PR.
- * `run` lets the verify commands run now (CLI); hooks only read the stored result. `stuck` = a human must decide, so hooks and the desk stop pushing.
+ * `run` lets the verify commands run now (CLI); hooks only read the stored result.
+ * `stuck` = a human must decide, so hooks stop pushing.
  * @returns {{ ok: boolean, stuck?: boolean, reason?: string, instructions?: string }}
  */
 export function jobGate(featureDir, repoRoot, { branch = "", run = false } = {}) {
@@ -192,14 +193,8 @@ export function claimedJobs(projectDir) {
   const jobs = [];
   for (const root of roots) {
     const active = readJson(path.join(root, ".norm", "active-job.json"));
-    // Editor jobs write `feature`; FDE dispatch writes `specDir`.
-    const rel = active?.specDir
-      ? String(active.specDir)
-      : active?.feature
-        ? path.join(".norm", "specs", String(active.feature))
-        : "";
-    if (!rel) continue;
-    const featureDir = path.join(root, rel);
+    if (!active?.feature) continue;
+    const featureDir = path.join(root, ".norm", "specs", String(active.feature));
     const delivery = readJson(path.join(featureDir, "delivery.json"));
     if (delivery?.status !== "accepted") continue;
     jobs.push({ root, featureDir, gate: jobGate(featureDir, root, { branch: String(active.branch || "") }) });

@@ -81,10 +81,19 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
    trusted or checked, with `security-scan: allow <reason>` on it or the line
    above; the reason is required and every allowed line is shown to the human,
    so name each one in the handoff. Never set `"security": false` yourself:
-   only a human commit on the integration branch turns the gate off. When the job spawns processes, builds file paths from input, adds an
-   HTTP route or handles credentials, also run the `security-review` skill on
-   the diff. `norm check`, the stop hooks and the FDE desk reopen a stamp with
-   a hit.
+   only a human commit on the integration branch turns the gate off. When
+   the job spawns processes, builds file paths from input, adds an HTTP route
+   or handles credentials, also run the `security-review` skill on the diff.
+   `norm check` and the stop hooks reopen a stamp with a hit.
+
+   **Verify gate (enforced):** commit, then run
+   `node .norm/hooks/verify-gate.mjs`. It runs the commands in
+   `.norm/memory/verify.json` and stores the result for this commit; stop
+   hooks only read that result. A failure is a `- [ ]` task: fix the code,
+   never weaken the commands (the ones committed on the integration branch
+   win). Missing contract: write the real test command, or
+   `{ "waiver": "docs-only" }` for a job with nothing to run. Code changed
+   after the run needs a new run.
 
    **Review gate (enforced):** before the stamp, commit, run the
    `ponytail-review` skill on the job diff against the integration branch, and
@@ -93,8 +102,8 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
    **Must fix** item as a `- [ ]` task, fix it, review again; Should fix / Nice
    to have are recorded only. After round 2 still failing, stop and say a human
    must decide. Code changed after the review needs a new review. A
-   `verify.json` waiver `docs-only` skips the review. `norm check`, the agent
-   stop hooks and the FDE desk all reopen a stamp that fails this gate.
+   `verify.json` waiver `docs-only` skips the review. `norm check` and the
+   agent stop hooks reopen a stamp that fails this gate.
 
    **PR mode** (`.norm/memory/pr.json` `enabled: true`): after review Ship,
    push the branch, `gh pr create --base <base>` (body: goal, acceptance,
@@ -107,22 +116,10 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
 
 6. **Handoff** — One line to the human:
    - `✅ Job accepted — ready for your review.`
-   - `⏳ Job not accepted yet — <one sentence>.` (**not** for FDE / live-dispatch
-     — see below)
+   - `⏳ Job not accepted yet — <one sentence>.`
    - During Understand wait: `⏳ Confirming intent — <one sentence restatement>.`
    Never claim done unless accepted + tasks clear + review passed. Git is not
    locked by this.
-
-### FDE live-dispatch (mandatory finish)
-
-When `.norm/active-job.json` has `"source": "live-dispatch"` (Norm FDE
-kicked you off), **every** assigned task must be completed and
-`delivery.json` stamped `accepted` before you stop.
-
-- **Do not** end with `⏳ Job not accepted yet` — that freezes the desk mid-coding.
-- Mid-wave pause for the orchestrator is fine **only** as a quiet stop (no
-  unaccepted handoff line).
-- Final line after stamp: `✅ Job accepted — ready for your review.`
 
 ## Hotfix
 

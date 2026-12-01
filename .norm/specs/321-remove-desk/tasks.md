@@ -5,5 +5,5 @@
 - [x] T3 Tests: pending/fail/dirty/pass per commit, develop wins, missing contract
 - [x] T4 Delete desk code, web assets, desk-only tests; fix shared tests
 - [x] T5 `norm live` removal message; drop live flags; package scripts/files; CI test job
-- [ ] T6 Docs: README EN/ZH, site, AGENTS.md, rules, norm-do, testing.md, docs/agent, CHANGELOG
+- [x] T6 Docs: README EN/ZH, site, AGENTS.md, rules, norm-do, testing.md, docs/agent, CHANGELOG
 - [ ] T7 Review Ship, stamp, merge to `develop`

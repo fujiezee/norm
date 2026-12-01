@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Breaking: Norm FDE web desk removed
+
+- `norm live` and the web desk at http://127.0.0.1:8787 are gone, along with its chat, dispatch, multi-worker orchestration, desk deploy (Cloudflare / Alibaba Cloud / AWS), deliverables page and architecture diagrams. Norm runs inside Claude Code, Cursor and the other editors `norm init` supports. `norm live` now says so and exits 1; data under `~/.norm/live` is left untouched
+- The commands in `.norm/memory/verify.json`, which only the desk used to run, are now a gate in `norm check` and the stop hooks (`.norm/hooks/verify-gate.mjs`). An accepted job needs them to pass on the current commit: `norm check` or `node .norm/hooks/verify-gate.mjs` runs them and stores the result; stop hooks read it. The commands committed on the integration branch win, so a job cannot weaken them. Repos whose `verify.json` still holds the default `npm test` but have no such script should commit their real test command (or `{ "waiver": "docs-only" }`) on `develop`
+- README, intro site, AGENTS.md, rules and the `norm-do` skill no longer describe the desk; the logo reads "Norm" (`docs/assets/norm-fde.svg` → `docs/assets/norm.svg`)
+- CI runs `npm test` in place of the desk smoke test
+
 ### Fix: deliverable pages cannot call the Norm FDE desk
 
 - Deliverable pages (`/api/artifact/…`, `/api/result/…`) now open on their own loopback port, picked by the OS when the desk starts; existing :8787 links redirect there

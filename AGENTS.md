@@ -44,12 +44,14 @@ commands, phase names, or CLI flags.
    change). Before stamping `accepted`, commit, run `ponytail-review` on the
    job diff and save it as `review.md` in the Brief (`Round: N`,
    `Commit: <sha>`, full report). Only `Verdict: Ship.` passes; Must fix items
-   become tasks, at most 2 rounds. `norm check`, the agent stop hooks and the
-   FDE desk all reopen a stamp without a passing, current review.
+   become tasks, at most 2 rounds. `norm check` and the agent stop hooks
+   reopen a stamp without a passing, current review.
    Before that, `node .norm/hooks/security-gate.mjs` must be clean for the
    lines the job added (fix each hit, or keep a checked line with
-   `security-scan: allow <reason>` and name it in the handoff); the same gates
-   reopen a stamp with a hit.
+   `security-scan: allow <reason>` and name it in the handoff), and the
+   `.norm/memory/verify.json` commands must pass on the current commit
+   (`node .norm/hooks/verify-gate.mjs` or `norm check` runs them); the same
+   gates reopen a stamp that fails either.
 6. One handoff line; never claim done unless `delivery.json` is `accepted`
    and the review passed.
 
@@ -138,11 +140,6 @@ copy limited to the information and actions users need to complete the task:
 * Put rationale and implementation detail in documentation or code comments,
   not in the page UI, unless the user explicitly requests explanatory content.
 
-**Norm brand (site-wide):** Visible live-desk / FDE copy that names the
-product surface must include **Norm** (or **Norm FDE** where that full
-mark is already used). Do not write anonymous「控制台」/ “console” alone for this
-product’s chat surface or model setup — prefer「Norm 控制台」/ “Norm console”.
-Branding is a short name signal, not a slogan paragraph.
 
 ## Mandatory branch model
 
@@ -272,12 +269,11 @@ them; record results in the pull request comment. Completeness gaps on the
 contributor's branch may still be follow-up *after* a principle-sound merge,
 except when a failing required suite would break `main`.
 
-### 4. Deploy via chosen host (desk) or GitHub CLI default
+### 4. Deploy via chosen host or GitHub CLI default
 
-If the live desk (or Brief) records a **planned host** — Cloudflare, Alibaba
-Cloud, AWS, or GitHub Pages — implement and publish for **that** platform
-([deploy-targets.md](docs/agent/deploy-targets.md)). Cloudflare implies
-Workers/Pages coding constraints from day one.
+If the Brief records a **planned host** (for example Cloudflare, Alibaba
+Cloud, AWS, or GitHub Pages), implement and publish for **that** platform.
+Cloudflare implies Workers/Pages coding constraints from day one.
 
 When hosting is needed but no target was chosen, default to **GitHub Actions
 automated deploy driven by `gh`** (see
@@ -344,8 +340,6 @@ git worktree prune
 * Stop worktree-bound services before remove; then restart from the primary
   checkout on **`develop`** via `.norm/handoff.json` / `norm handoff [--run]`
   (mandatory handoff — see [branching-and-release](docs/agent/branching-and-release.md))
-* FDE desk: never start or restart it on handoff. Start it only when the user
-  asks, and only on `http://127.0.0.1:8787` (see `.cursor/rules/fde-8787-only.mdc`)
 
 ## Development Workflow
 

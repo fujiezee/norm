@@ -5,5 +5,5 @@
     "restartFromPrimary": true,
     "commands": []
   },
-  "notes": "After merging into develop, stop worktree processes, remove .worktree/<id>, then restart from the primary checkout. Do not start or restart the FDE desk on handoff."
+  "notes": "After merging into develop, stop worktree processes, remove .worktree/<id>, then restart from the primary checkout."
 }

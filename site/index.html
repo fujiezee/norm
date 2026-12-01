@@ -6,7 +6,7 @@
   <title>Norm — digital employees, satisfactory delivery</title>
   <meta
     name="description"
-    content="Norm turns AI coding agents into digital employees: say what you want in plain language, a Brief bounds the scope, and work counts as delivered only after review and acceptance pass. Norm FDE is the field development environment."
+    content="Norm turns AI coding agents into digital employees: say what you want in plain language, a Brief bounds the scope, and work counts as delivered only after review and acceptance pass."
   />
   <link rel="canonical" href="https://fujiezee.github.io/norm/" />
   <meta property="og:title" content="Norm — digital employees, satisfactory delivery" />
@@ -96,11 +96,6 @@
       letter-spacing: -0.01em;
     }
 
-    .nav-brand span {
-      color: var(--ember);
-      letter-spacing: 0.08em;
-    }
-
     .nav ul {
       display: flex;
       gap: 1.25rem;
@@ -177,11 +172,6 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
-    }
-
-    .brand .fde {
-      color: var(--ember);
-      letter-spacing: 0.08em;
     }
 
     .hero h1 {
@@ -379,127 +369,6 @@
       user-select: none;
     }
 
-    /* —— FDE desk sketch —— */
-    .desk {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr 1fr;
-      gap: 1px;
-      margin: 0 0 2.25rem;
-      background: var(--line);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .desk > div {
-      min-height: 13rem;
-      padding: 0.9rem 1rem;
-      background: var(--panel);
-    }
-
-    .desk-label {
-      margin: 0 0 0.9rem;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      color: var(--mute);
-    }
-
-    .bubble {
-      height: 0.6rem;
-      margin-bottom: 0.55rem;
-      border-radius: 2px;
-      background: rgba(244, 238, 228, 0.1);
-    }
-
-    .bubble.me {
-      width: 62%;
-      margin-left: auto;
-      background: rgba(224, 90, 43, 0.35);
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .chips span {
-      padding: 0.1rem 0.5rem;
-      font-size: 0.78rem;
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      color: var(--mute);
-    }
-
-    .chips span:first-child {
-      color: var(--ink);
-      border-color: var(--teal);
-    }
-
-    .card-sketch {
-      padding: 0.7rem 0.8rem;
-      border: 1px solid var(--line);
-      border-radius: 2px;
-      font-size: 0.82rem;
-      color: var(--mute);
-    }
-
-    .card-sketch div + div {
-      margin-top: 0.3rem;
-    }
-
-    .card-sketch b {
-      color: var(--ink);
-      font-weight: 600;
-      margin-right: 0.4rem;
-    }
-
-    .tasks {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-size: 0.82rem;
-      color: var(--mute);
-    }
-
-    .tasks li {
-      padding: 0.25rem 0;
-    }
-
-    .tasks li::before {
-      content: "☐";
-      margin-right: 0.45rem;
-    }
-
-    .tasks li.done {
-      color: var(--ink);
-    }
-
-    .tasks li.done::before {
-      content: "☑";
-      color: var(--teal);
-    }
-
-    .groups {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .groups ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      color: var(--mute);
-      font-size: 0.95rem;
-    }
-
-    .groups li {
-      position: relative;
-      padding: 0.3rem 0 0.3rem 0.95rem;
-    }
-
-    .groups li::before,
     .hosts li::before {
       content: "";
       position: absolute;
@@ -509,59 +378,6 @@
       height: 0.35rem;
       border-radius: 50%;
       background: var(--teal);
-    }
-
-    /* —— Roles —— */
-    .roles {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .roles dl {
-      margin: 0.9rem 0 0;
-      font-size: 0.95rem;
-    }
-
-    .roles dt {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
-      color: var(--ember);
-    }
-
-    .roles dt.not {
-      color: var(--mute);
-    }
-
-    .roles dd {
-      margin: 0.2rem 0 0.9rem;
-      color: var(--mute);
-    }
-
-    /* —— Deploy —— */
-    .deploy {
-      grid-template-columns: 1fr;
-    }
-
-    .deploy > li {
-      display: grid;
-      grid-template-columns: 10rem 1fr 1fr;
-      gap: 0.25rem 1.5rem;
-      padding-block: 1rem;
-    }
-
-    .deploy strong {
-      font-weight: 600;
-    }
-
-    .deploy span {
-      color: var(--mute);
-      font-size: 0.95rem;
-    }
-
-    .deploy .head span {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.06em;
     }
 
     /* —— Install —— */
@@ -627,21 +443,6 @@
       .flow {
         grid-template-columns: 1fr 1fr;
       }
-
-      .groups,
-      .roles {
-        grid-template-columns: 1fr;
-      }
-
-      .desk {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .desk > div:nth-child(2) {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        min-height: 0;
-      }
     }
 
     @media (max-width: 640px) {
@@ -655,26 +456,6 @@
 
       .nav ul {
         margin-left: 0;
-      }
-
-      .deploy > li {
-        grid-template-columns: 1fr;
-      }
-
-      .deploy .head {
-        display: none;
-      }
-
-      .deploy > li span:last-child::before {
-        content: "You prepare: ";
-      }
-
-      .desk {
-        grid-template-columns: 1fr;
-      }
-
-      .desk > div {
-        min-height: 0;
       }
     }
 
@@ -695,13 +476,11 @@
 <body>
   <nav class="nav" aria-label="Sections">
     <div class="wrap">
-      <a class="nav-brand" href="#top">Norm <span>FDE</span></a>
+      <a class="nav-brand" href="#top">Norm</a>
       <ul>
         <li><a href="#how">Delivery</a></li>
         <li><a href="#editor">Editor</a></li>
-        <li><a href="#fde">Norm FDE</a></li>
-        <li><a href="#roles">Roles</a></li>
-        <li><a href="#deploy">Deploy</a></li>
+        <li><a href="#gates">Gates</a></li>
         <li><a href="#install">Install</a></li>
         <li><a href="https://github.com/fujiezee/norm">GitHub</a></li>
       </ul>
@@ -714,7 +493,6 @@
     <div class="wrap">
       <p class="brand rise">
         <span>Norm</span>
-        <span class="fde">FDE</span>
       </p>
       <h1 class="rise">Turn AI coding agents into digital employees that deliver</h1>
       <p class="lede rise">
@@ -778,14 +556,6 @@
             <p>It claims finished only when acceptance checks out, not when code merely exists.</p>
           </li>
           <li>
-            <h3>Code review gate</h3>
-            <p>Smallest complete change. Without a passing <code>ponytail-review</code>, <code>norm check</code> and the stop hooks reopen the job.</p>
-          </li>
-          <li>
-            <h3>PR mode<span class="tag">opt-in</span></h3>
-            <p>Every job merges through a GitHub PR: CI failures go back to the employee, and it auto-merges when green.</p>
-          </li>
-          <li>
             <h3>Clear branches</h3>
             <p><code>main</code> for production, <code>develop</code> day to day; every job in its own worktree.</p>
           </li>
@@ -793,127 +563,28 @@
       </div>
     </section>
 
-    <section class="band" id="fde">
+    <section class="band" id="gates">
       <div class="wrap">
-        <p class="eyebrow">Field Development Environment</p>
-        <h2>Norm FDE</h2>
-        <p class="section-lede">The local Norm console: chat, confirm, dispatch, watch progress, open the result.</p>
-
-        <div class="desk" aria-hidden="true">
-          <div>
-            <p class="desk-label">Chat</p>
-            <div class="bubble me"></div>
-            <div class="bubble" style="width: 88%"></div>
-            <div class="bubble" style="width: 70%"></div>
-            <div class="bubble me" style="width: 48%"></div>
-            <div class="bubble" style="width: 80%"></div>
-          </div>
-          <div>
-            <p class="desk-label">Modules / confirm / architecture / kickoff</p>
-            <div class="chips"><span>Login</span><span>Orders</span><span>Reports</span></div>
-            <div class="card-sketch">
-              <div><b>Goal</b>Sign in with an SMS code</div>
-              <div><b>Out of scope</b>Social login</div>
-              <div><b>Acceptance</b>3 wrong codes lock for 10 min</div>
-            </div>
-          </div>
-          <div>
-            <p class="desk-label">Progress</p>
-            <ul class="tasks">
-              <li class="done">Login API</li>
-              <li class="done">Send code</li>
-              <li>Lockout rule</li>
-              <li>Functional regression</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="tiles groups">
-          <div>
-            <h3>Clarify</h3>
-            <ul>
-              <li>Confirm goal, out of scope and checkable acceptance per module</li>
-              <li>Feature cards add device matrix, critical paths, exception cases</li>
-              <li>System architecture diagram, fullscreen on click</li>
-              <li>Sign the scope and acceptance baseline; open a change to alter scope</li>
-              <li>Record speech into the composer</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Dispatch</h3>
-            <ul>
-              <li>Dispatch Cursor Agent or Claude Code in one click</li>
-              <li>Isolated worktree; long-lived branches untouched</li>
-              <li>Tasks release by dependency; progress refreshes live</li>
-              <li>Several digital employees in parallel</li>
-              <li>Dispatch center shows the task graph</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Deliver and revise</h3>
-            <ul>
-              <li>Deliverables page: timeline, confirmation, architecture, tasks</li>
-              <li>Open the result page or project folder</li>
-              <li>Not right? Keep chatting and relaunch the same job</li>
-              <li>Fix a bug with a defect card and a <code>fix/</code> branch</li>
-              <li>11 UI languages</li>
-            </ul>
-          </div>
-        </div>
-
-        <pre class="cmd" style="margin-top: 2.25rem"><code><span class="prompt">›</span>norm live</code></pre>
-      </div>
-    </section>
-
-    <section class="band" id="roles">
-      <div class="wrap">
-        <p class="eyebrow">Digital employees</p>
-        <h2>Three roles</h2>
-        <p class="section-lede">All run as Cursor Agent or Claude Code; the task role decides who does what.</p>
-        <ul class="tiles roles">
+        <p class="eyebrow">Gates</p>
+        <h2>Accepted means it passed</h2>
+        <p class="section-lede"><code>norm check</code> and the editor stop hooks reopen any job that fails a gate.</p>
+        <ul class="tiles cards">
           <li>
-            <h3>Implementer</h3>
-            <dl>
-              <dt>Does</dt>
-              <dd>Builds to acceptance; updates the product README; starts the preview and stamps delivery</dd>
-              <dt class="not">Does not</dt>
-              <dd>—</dd>
-            </dl>
+            <h3>Security</h3>
+            <p>No committed secret or risky code in the lines the job added. Checked exceptions need a reason and are listed for a human.</p>
           </li>
           <li>
-            <h3>Functional regression</h3>
-            <dl>
-              <dt>Does</dt>
-              <dd>Runs deterministic regression against acceptance (Playwright, <code>npm test</code>, …); adds missing tests, runs them, keeps evidence</dd>
-              <dt class="not">Does not</dt>
-              <dd>Change product scope; stamp accepted when tests fail</dd>
-            </dl>
+            <h3>Tests</h3>
+            <p>The <code>verify.json</code> commands pass on the current commit. The commands on <code>develop</code> win, so a job cannot weaken them.</p>
           </li>
           <li>
-            <h3>Deployer</h3>
-            <dl>
-              <dt>Does</dt>
-              <dd>Publishes to the planned host and writes the public URL into the delivery preview</dd>
-              <dt class="not">Does not</dt>
-              <dd>Change product scope</dd>
-            </dl>
+            <h3>Code review</h3>
+            <p>Smallest complete change. Only a <code>ponytail-review</code> that says Ship for the current code passes.</p>
           </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="band" id="deploy">
-      <div class="wrap">
-        <p class="eyebrow">Deploy</p>
-        <h2>Where it deploys</h2>
-        <p class="section-lede">Pick a planned host in the Norm console before kickoff; the Deployer publishes.</p>
-        <ul class="tiles deploy">
-          <li class="head"><span>Option</span><span>Good for</span><span>You prepare</span></li>
-          <li><strong>No deploy yet</strong><span>Local delivery only</span><span>Nothing</span></li>
-          <li><strong>GitHub Pages</strong><span>Static / docs sites (default)</span><span>GitHub repo + <code>gh</code> auth</span></li>
-          <li><strong>Cloudflare</strong><span>Pages for static; Workers for APIs</span><span>API Token + Account ID</span></li>
-          <li><strong>Alibaba Cloud</strong><span>OSS (+ CDN); Function Compute</span><span>AccessKey</span></li>
-          <li><strong>AWS</strong><span>S3 + CloudFront; Amplify / Lambda</span><span>Access keys</span></li>
+          <li>
+            <h3>PR mode<span class="tag">opt-in</span></h3>
+            <p>Every job merges through a GitHub PR: CI failures go back to the employee, and it auto-merges when green.</p>
+          </li>
         </ul>
       </div>
     </section>
@@ -937,7 +608,7 @@
             <pre class="cmd"><code><span class="prompt">›</span>npm i -g @fujiezee/norm@latest</code></pre>
           </li>
         </ol>
-        <h3>Dispatch</h3>
+        <h3>Main hosts</h3>
         <ul class="hosts main">
           <li>Cursor</li>
           <li>Claude Code</li>
