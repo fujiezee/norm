@@ -1,5 +1,5 @@
 {
-  "feature": "323-verify-no-forge",
-  "branch": "fix/verify-no-forge",
-  "worktree": ".worktree/fix-verify-no-forge"
+  "feature": "324-release-02713",
+  "branch": "feat/release-02713",
+  "worktree": ".worktree/feat-release-02713"
 }
