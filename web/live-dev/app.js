@@ -886,6 +886,7 @@ function showUpdateNotice(update) {
   }
   const cur = update.current || "?";
   el.updateNotice.hidden = false;
+  // security-scan: allow update versions pass through escapeHtml; template is a fixed i18n string
   el.updateNotice.innerHTML = t("update.noticeHtml", {
     latest: escapeHtml(update.latest),
     current: escapeHtml(cur),
@@ -1929,6 +1930,7 @@ function renderReviseVersionAccordion({ force = false } = {}) {
 
     const body = document.createElement("div");
     body.className = "revise-version-body";
+    // security-scan: allow renderReviseVersionBody escapes every value (escapeHtml / structuredHtml)
     body.innerHTML = renderReviseVersionBody(item.card, {
       baselineArch: Boolean(item.baselineArch),
     });
@@ -2864,6 +2866,7 @@ function addBubble(role, text, { options, actions } = {}) {
   div.className = `bubble ${role}`;
   const body = document.createElement("div");
   body.className = "bubble-body";
+  // security-scan: allow renderChatMarkdown escapes the whole text first; links are http(s) or /api/ only
   body.innerHTML = renderChatMarkdown(text);
   div.appendChild(body);
   if (options?.length) appendOptionChips(div, options);
@@ -2917,6 +2920,7 @@ function startStreamingBubble() {
       }
       const reply = plain;
       try {
+        // security-scan: allow renderChatMarkdown escapes the whole text first; links are http(s) or /api/ only
         body.innerHTML = renderChatMarkdown(reply);
       } catch {
         body.textContent = reply;
@@ -5756,6 +5760,7 @@ function rewriteArchitectureStreamBubble(streamBubble, msg, { actions } = {}) {
   if (streamBubble) {
     streamBubble.set(msg);
     try {
+      // security-scan: allow renderChatMarkdown escapes the whole text first; links are http(s) or /api/ only
       streamBubble.body.innerHTML = renderChatMarkdown(msg);
     } catch {
       streamBubble.body.textContent = msg;
@@ -6432,6 +6437,7 @@ function renderRepoList() {
       repo.path === selected ? "true" : "false",
     );
     const tag = repo.kind === "recent" ? t("repo.recent") : t("repo.discovered");
+    // security-scan: allow repo name and path pass through escapeHtml; tag is a fixed label
     btn.innerHTML = `<strong>${escapeHtml(repo.name || pathBasename(repo.path))} · ${tag}</strong><span>${escapeHtml(repo.path)}</span>`;
     btn.addEventListener("click", () => {
       selectRepo(repo);
@@ -6506,6 +6512,7 @@ function syncReqSection(pair) {
   const section = reqSectionFor(ta);
   if (section?.classList.contains("is-editing")) return;
   const empty = t(pair.emptyKey) || ta.placeholder || "…";
+  // security-scan: allow structuredHtml escapes every item
   view.innerHTML = structuredHtml(ta.value, empty);
   if (section) {
     section.classList.toggle("is-readonly", isReqReadonly(pair.ta));
@@ -6549,6 +6556,7 @@ function paintReqEditor(pair, focusIndex = 0, override = null) {
         : "req-list req-edit-list";
   const tag = model.mode === "ol" ? "ol" : "ul";
   const items = model.items.length ? model.items : [""];
+  // security-scan: allow items and labels pass through escapeHtml; tag and class are constants
   view.innerHTML = `
     <${tag} class="${listClass}">
       ${items

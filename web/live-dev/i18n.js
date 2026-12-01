@@ -1468,6 +1468,7 @@ export function applyDomI18n(root = document) {
   });
   root.querySelectorAll("[data-i18n-html]").forEach((node) => {
     const key = node.getAttribute("data-i18n-html");
+    // security-scan: allow values come from the fixed i18n tables
     if (key) node.innerHTML = t(key);
   });
   root.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {

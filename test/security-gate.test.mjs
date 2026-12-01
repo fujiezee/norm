@@ -223,3 +223,52 @@ test("hook CLI runs from a spaced, symlinked path", () => {
 test("this repo has no risky lines", () => {
   assert.deepEqual(securityStatus(ROOT, { all: true }).findings, []);
 });
+
+test("rule table: each pattern hits, look-alikes do not", () => {
+  // Split with + so this file does not trip the gate itself.
+  const J = (s) => s.replaceAll("|", "");
+  const cases = [
+    ["a.js", J("el.inner|HTML = `<b>${name}</b>`;"), "HTML sink (innerHTML / outerHTML)"],
+    ["a.js", J('el.inner|HTML = "";'), null],
+    ["a.js", J("node.insertAdjacent|HTML('beforeend', html);"), "HTML sink"],
+    ["a.js", J("db.query(`SELECT * FROM t WHERE id = $|{id}`);"), "SQL built from a string"],
+    ["a.js", J('db.query("SELECT * FROM t WHERE id = $1", [id]);'), null],
+    ["a.js", J("https.get(u, { rejectUnauthorized|: false });"), "TLS check off"],
+    ["a.js", J('process.env.NODE_TLS_REJECT_|UNAUTHORIZED = "0";'), "TLS check off"],
+    ["a.js", J("delete process.env.NODE_TLS_REJECT_|UNAUTHORIZED;"), null],
+    ["a.py", J("data = pickle.lo|ads(blob)"), "unsafe deserialization"],
+    ["a.py", J("cfg = yaml.lo|ad(f)"), "unsafe deserialization"],
+    ["a.py", J("cfg = yaml.lo|ad(f, Loader=yaml.SafeLoader)"), null],
+    ["a.py", J('cur.execute(f"SELECT * FROM t WHERE id = {i|d}")'), "SQL built from a string"],
+    ["a.py", J('cur.execute("SELECT * FROM t WHERE id = %s", (id,))'), null],
+    ["a.py", J("requests.get(u, verify|=False)"), "TLS check off"],
+    ["c.md", J("key sk_li|ve_" + "a1B2c3D4e5F6g7H8i9J0k1L2"), "Stripe live key"],
+    ["c.md", J("AI|za" + "SyA1234567890abcdefghijklmnopqrstuv"), "Google API key"],
+    ["c.md", J("DATABASE_URL=postgres://app:" + "s3cr3tPass@db:5432/app"), "password in URL"],
+    ["c.md", J("postgres://user:" + "password@localhost/app"), null],
+    ["c.md", J("postgres://user:${|PW}@localhost/app"), null],
+    ["c.json", J('"api_k|ey": "' + "abc123def456ghi789" + '"'), "hardcoded secret"],
+    ["c.json", J('"pass|word": "Enter your password"'), null],
+    ["c.md", J("-----BEGIN PGP PRIVATE KEY BL|OCK-----"), "private key"],
+  ];
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "norm-security-rules-"));
+  try {
+    git(dir, "init", "-q", "-b", "develop");
+    cases.forEach(([file, line, expected], i) => {
+      const rel = `case${i}/${file}`;
+      write(dir, rel, `${line}\n`);
+      const got = securityStatus(dir, { all: true }).findings.filter((f) => f.file === rel).map((f) => f.rule);
+      assert.deepEqual(got, expected ? [expected] : [], `${rel}: ${line}`);
+    });
+    for (const name of [".env", ".env.local", ".env.development.local", ".env.development", ".env.example"]) {
+      write(dir, `env/${name}`, "A=1\n");
+    }
+    write(dir, "env2/.env", "# security-scan" + ": allow public defaults only\nA=1\n");
+    const status = securityStatus(dir, { all: true });
+    const env = status.findings.filter((f) => f.file.startsWith("env")).map((f) => f.file).sort();
+    assert.deepEqual(env, ["env/.env", "env/.env.development.local", "env/.env.local"]);
+    assert.ok(status.allowed.some((a) => a.file === "env2/.env"));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
