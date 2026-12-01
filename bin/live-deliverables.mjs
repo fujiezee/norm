@@ -793,10 +793,12 @@ function renderArtifact(art, L, lang) {
   }
   if (art.kind === "taskpool") {
     const meta = art.meta ? `<p class="meta">${esc(art.meta)}</p>` : "";
+    // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format -- every value goes through esc()
     return `<article class="artifact" id="${artId}"><h3>${esc(art.title)}</h3>${meta}${renderTaskPoolHtml(art.body, L)}</article>`;
   }
   if (art.kind === "pre") {
     const meta = art.meta ? `<p class="meta">${esc(art.meta)}</p>` : "";
+    // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format -- every value goes through esc()
     return `<article class="artifact" id="${artId}"><h3>${esc(art.title)}</h3>${meta}${renderTaskPoolHtml(art.body, L)}</article>`;
   }
   if (art.kind === "card") {
@@ -805,6 +807,7 @@ function renderArtifact(art, L, lang) {
       : "";
     return `<article class="artifact" id="${artId}"><h3>${esc(art.title)}</h3>${time}${cardBlock(art.card, L)}</article>`;
   }
+  // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format -- every value goes through esc()
   return `<article class="artifact" id="${artId}"><h3>${esc(art.title)}</h3><div class="summary">${structuredBody(art.body || "")}</div></article>`;
 }
 

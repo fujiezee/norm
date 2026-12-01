@@ -7,7 +7,7 @@
 - [x] T5 `scripts/security-scan.mjs`: secret patterns + shell-string / eval rules, with allowlist
 - [x] T6 `npm run security` runs the scan; exits 0 on current tree (npm audit deferred, zero deps)
 - [x] T7 Test: scan fails on planted secret and on planted shell-string spawn
-- [ ] T8 CI: run `npm run security`, gitleaks, semgrep
+- [x] T8 CI: run `npm run security`, gitleaks, semgrep
 - [ ] T9 `testing.md`: security level + risk row; document verify-gate accepted risk
 - [ ] T10 Version 0.27.13 + CHANGELOG
 - [ ] T11 Review (ponytail-review) Ship, stamp delivery, merge to `develop`
