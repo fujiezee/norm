@@ -7,5 +7,5 @@
 - [x] T5 Review Norm's 10 innerHTML sites (escaping verified, chat markdown probed) and add allow reasons
 - [x] T6 Rule table test (hit + look-alike per rule)
 - [x] T7 Docs: testing.md, CHANGELOG
-- [ ] T8 Review Ship, stamp, merge to `develop`
+- [x] T8 Review Ship, stamp, merge to `develop`
 - [x] R1 Review round 1: env rule flags only .env and .local variants, honors allow; TLS rule matches only =0
