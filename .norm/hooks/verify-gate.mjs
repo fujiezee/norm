@@ -109,7 +109,7 @@ export function runVerifyCommands(repoRoot, commands, timeoutSec) {
 }
 
 /**
- * @returns {{ result: "pass"|"waived"|"merged"|"missing"|"invalid"|"dirty"|"pending"|"fail", failed?: {command: string, exitCode: number, tail: string} }}
+ * @returns {{ result: "pass"|"waived"|"merged"|"skip"|"missing"|"invalid"|"dirty"|"pending"|"fail", failed?: {command: string, exitCode: number, tail: string} }}
  * pending = not run on this commit yet; with `run` the commands run now.
  * merged = reading only, off the job's branch: once merged, the base holds
  * other jobs' commits too, so there is no job commit to compare (as review-gate).
@@ -118,6 +118,12 @@ export function verifyStatus(featureDir, repoRoot, { run = false, branch = "" } 
   const contract = resolveVerifyContract(repoRoot);
   if (contract.kind === "waiver") return { result: "waived" };
   if (contract.kind !== "commands") return { result: contract.kind };
+  if (git(repoRoot, ["rev-parse", "--is-inside-work-tree"]).status !== 0) {
+    // No commits to key a stored result by: the CLI judges a fresh run, hooks skip (as security-gate).
+    if (!run) return { result: "skip" };
+    const failed = runVerifyCommands(repoRoot, contract.commands, contract.timeoutSec).find((r) => r.exitCode !== 0);
+    return failed ? { result: "fail", failed } : { result: "pass" };
+  }
   if (!run) {
     const current = git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim();
     if (branch ? current !== branch : INTEGRATION_BRANCHES.includes(current)) return { result: "merged" };
@@ -145,7 +151,7 @@ export function verifyStatus(featureDir, repoRoot, { run = false, branch = "" } 
 }
 
 export function verifyPasses(status) {
-  return status.result === "pass" || status.result === "waived" || status.result === "merged";
+  return ["pass", "waived", "merged", "skip"].includes(status.result);
 }
 
 export function verifyReason(status) {

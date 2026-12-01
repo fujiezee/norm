@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fix: verify gate works outside git checkouts
+
+- In a Norm install that is not a git checkout (for example a workspace folder), `norm check` reported "uncommitted changes (commit, then verify)" forever, so no job there could be accepted. Now `norm check` runs the `verify.json` commands and judges that run directly; stop hooks skip the gate there, as the security gate already does
+
 ## 0.27.13 — 2026-12-02
 
 ### Breaking: Norm FDE web desk removed

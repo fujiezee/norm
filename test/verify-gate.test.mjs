@@ -148,3 +148,30 @@ test("verify gate: a forged pass fools only the hook, never norm check", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("verify gate outside a git checkout: norm check judges a fresh run, hooks skip", () => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "norm-nogit-"));
+  const feature = path.join(dir, ".norm", "specs", JOB);
+  try {
+    fs.mkdirSync(path.join(dir, ".norm", "memory"), { recursive: true });
+    fs.mkdirSync(feature, { recursive: true });
+    fs.writeFileSync(path.join(feature, "spec.md"), "# Demo\n");
+    fs.writeFileSync(path.join(feature, "tasks.md"), "- [x] T001 done\n");
+    fs.writeFileSync(path.join(feature, "delivery.json"), '{"status":"accepted"}\n');
+    fs.writeFileSync(path.join(feature, "review.md"), "Round: 1\nVerdict: Ship.\n");
+    fs.writeFileSync(path.join(dir, ".norm", "active-job.json"), `{"feature":"${JOB}"}\n`);
+    const check = () => spawnSync(process.execPath, [CLI, "check", dir, "--delivery", "--strict"], { encoding: "utf8" });
+
+    fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), '{"commands":["true"]}');
+    assert.equal(check().status, 0, "passing commands accept");
+    assert.equal(hook(dir).stdout, "", "hook does not block");
+
+    fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), '{"commands":["false"]}');
+    const r = check();
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /verify failed: false exited 1/);
+    assert.equal(hook(dir).stdout, "", "hooks cannot verify without git; norm check is the verdict");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
