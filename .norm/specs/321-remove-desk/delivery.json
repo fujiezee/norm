@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T20:56:23Z",
+  "summary": "Norm FDE web desk removed (code, web assets, tests, CI job, docs, site, rules, skill). verify.json commands now gate accepted jobs via .norm/hooks/verify-gate.mjs in norm check and stop hooks.",
+  "verification": {
+    "commands": ["npm test", "npm run security", "norm check (runs verify.json: npm test)", "norm init into an empty repo", "npm pack --dry-run", "headless Chrome: intro site at 375px and 1280px"],
+    "result": "39 pass; scan clean; fresh init installs four hooks; package has no desk files; site has no horizontal scroll and no desk sections. Review Round 2 Ship."
+  }
+}
