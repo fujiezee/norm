@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { verifyStatus } from "../.norm/hooks/verify-gate.mjs";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CLI = path.join(ROOT, "bin", "norm.mjs");
+const REVIEW_HOOK = path.join(ROOT, ".norm", "hooks", "review-gate.mjs");
+const VERIFY_CLI = path.join(ROOT, ".norm", "hooks", "verify-gate.mjs");
+const JOB = "001-demo";
+
+function git(dir, ...args) {
+  const r = spawnSync("git", ["-C", dir, "-c", "user.email=t@e", "-c", "user.name=t", ...args], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+}
+
+/** develop commits verify.json; the job branch holds an accepted, reviewed job. */
+function jobRepo(verify) {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "norm-verify-"));
+  const feature = path.join(dir, ".norm", "specs", JOB);
+  fs.mkdirSync(path.join(dir, ".norm", "memory"), { recursive: true });
+  if (verify) fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), JSON.stringify(verify));
+  fs.writeFileSync(path.join(dir, "app.js"), "export const a = 1;\n");
+  git(dir, "init", "-q", "-b", "develop");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "init");
+  git(dir, "switch", "-qc", "feat/demo");
+  fs.mkdirSync(feature, { recursive: true });
+  fs.writeFileSync(path.join(feature, "spec.md"), "# Demo\n");
+  fs.writeFileSync(path.join(feature, "tasks.md"), "- [x] T001 done\n");
+  fs.writeFileSync(path.join(feature, "delivery.json"), '{"status":"accepted"}\n');
+  fs.writeFileSync(path.join(dir, ".norm", "active-job.json"), `{"feature":"${JOB}","branch":"feat/demo"}\n`);
+  fs.writeFileSync(path.join(dir, "app.js"), "export const a = 2;\n");
+  git(dir, "commit", "-qam", "job");
+  const head = git(dir, "rev-parse", "HEAD");
+  fs.writeFileSync(path.join(feature, "review.md"), `Round: 1\nCommit: ${head}\nVerdict: Ship.\n`);
+  return { dir, feature };
+}
+
+const hook = (dir) =>
+  spawnSync(process.execPath, [REVIEW_HOOK, "claude"], {
+    input: "{}",
+    encoding: "utf8",
+    env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+  });
+
+test("verify gate: hook reads, CLI runs, result is per commit", () => {
+  const { dir, feature } = jobRepo({ commands: ["node -e \"process.exit(require('fs').existsSync('ok') ? 0 : 3)\""] });
+  try {
+    assert.equal(verifyStatus(feature, dir).result, "pending", "hooks never run commands");
+    assert.match(JSON.parse(hook(dir).stdout).reason, /not run on this commit[\s\S]*verify-gate\.mjs/);
+
+    let r = spawnSync(process.execPath, [VERIFY_CLI], { cwd: dir, encoding: "utf8" });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /exited 3/);
+    assert.equal(verifyStatus(feature, dir).result, "fail", "stored failure is read back");
+
+    fs.writeFileSync(path.join(dir, "ok"), "");
+    assert.equal(verifyStatus(feature, dir).result, "dirty");
+    git(dir, "add", "ok");
+    git(dir, "commit", "-qm", "fix");
+    fs.writeFileSync(path.join(feature, "review.md"), `Round: 2\nCommit: ${git(dir, "rev-parse", "HEAD")}\nVerdict: Ship.\n`);
+    r = spawnSync(process.execPath, [CLI, "check", dir, "--delivery", "--strict"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stdout);
+    assert.equal(hook(dir).stdout, "", "norm check stored the pass for this commit");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("verify gate: develop's commands win over the job branch", () => {
+  const { dir, feature } = jobRepo({ commands: ["false"] });
+  try {
+    fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), '{"commands":["true"]}');
+    git(dir, "commit", "-qam", "job weakens tests");
+    assert.equal(verifyStatus(feature, dir, { run: true }).result, "fail");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("verify gate: missing contract blocks; the job may add one when develop has none", () => {
+  const { dir, feature } = jobRepo(null);
+  try {
+    assert.equal(verifyStatus(feature, dir).result, "missing");
+    fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), '{"commands":["true"]}');
+    assert.equal(verifyStatus(feature, dir, { run: true }).result, "pass");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

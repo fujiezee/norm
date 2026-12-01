@@ -8,7 +8,6 @@
   },
   "files": [
     "bin",
-    "web",
     ".norm",
     "!.norm/specs",
     "!.norm/active-job.json",
@@ -65,9 +64,7 @@
   "license": "MIT",
   "scripts": {
     "norm": "node ./bin/norm.mjs",
-    "live": "node ./bin/norm-live.mjs",
     "test": "node --test test/**/*.test.mjs",
-    "test:live": "node --test test/live-smoke.test.mjs",
     "security": "node ./bin/norm.mjs security --all"
   }
 }

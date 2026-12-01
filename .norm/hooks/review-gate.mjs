@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Delivery gate. A job stamped accepted only counts when its added lines pass
- * security-gate.mjs, the Brief's review.md says `Verdict: Ship.` for the
- * current code and, in PR mode
- * (pr-gate.mjs), its PR is merged. Shared by
- * `norm check` / `norm job`, the FDE desk, and the agent stop hooks:
+ * security-gate.mjs, its verify commands pass (verify-gate.mjs), the Brief's
+ * review.md says `Verdict: Ship.` for the current code and, in PR mode
+ * (pr-gate.mjs), its PR is merged. Shared by `norm check` / `norm job` and
+ * the agent stop hooks:
  *
  *   node .norm/hooks/review-gate.mjs claude   # Claude Code Stop hook
  *   node .norm/hooks/review-gate.mjs cursor   # Cursor stop hook
@@ -17,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { prInstructions, prPasses, prReason, prStatus, readPrConfig } from "./pr-gate.mjs";
 import { securityInstructions, securityPasses, securityReason, securityStatus } from "./security-gate.mjs";
+import { resolveVerifyContract, verifyInstructions, verifyPasses, verifyReason, verifyStatus } from "./verify-gate.mjs";
 
 export const REVIEW_FILE = "review.md";
 export const MAX_ROUNDS = 2;
@@ -77,9 +78,7 @@ function codeMatches(repoRoot, commit, branch) {
  * stuck = still failing after MAX_ROUNDS; a human decides next.
  */
 export function reviewStatus(featureDir, repoRoot, { branch = "" } = {}) {
-  const verify = readJson(path.join(repoRoot, ".norm", "memory", "verify.json"));
-  const hasCommands = Array.isArray(verify?.commands) && verify.commands.some((c) => String(c).trim());
-  if (!hasCommands && verify?.waiver === "docs-only") {
+  if (resolveVerifyContract(repoRoot).kind === "waiver") {
     return { result: "waived", round: 0, verdict: "" };
   }
   const file = path.join(featureDir, REVIEW_FILE);
@@ -126,11 +125,12 @@ export function reviewInstructions(featureDir, status) {
 }
 
 /**
- * Everything an accepted stamp needs: no risky lines added, a passing review,
- * then (PR mode) a merged PR. `stuck` = a human must decide, so hooks and the desk stop pushing.
+ * Everything an accepted stamp needs: no risky lines added, verify commands
+ * passing on this commit, a passing review, then (PR mode) a merged PR.
+ * `run` lets the verify commands run now (CLI); hooks only read the stored result. `stuck` = a human must decide, so hooks and the desk stop pushing.
  * @returns {{ ok: boolean, stuck?: boolean, reason?: string, instructions?: string }}
  */
-export function jobGate(featureDir, repoRoot, { branch = "" } = {}) {
+export function jobGate(featureDir, repoRoot, { branch = "", run = false } = {}) {
   // First: fixing a risky line changes code, which would stale the review anyway.
   const security = securityStatus(repoRoot);
   if (!securityPasses(security)) {
@@ -139,6 +139,10 @@ export function jobGate(featureDir, repoRoot, { branch = "" } = {}) {
       reason: securityReason(security),
       instructions: securityInstructions(security),
     };
+  }
+  const verify = verifyStatus(featureDir, repoRoot, { run });
+  if (!verifyPasses(verify)) {
+    return { ok: false, reason: verifyReason(verify), instructions: verifyInstructions(verify) };
   }
   const review = reviewStatus(featureDir, repoRoot, { branch });
   if (!reviewPasses(review)) {

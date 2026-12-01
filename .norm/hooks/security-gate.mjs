@@ -103,7 +103,7 @@ function committedVerify(repoRoot, ref) {
 }
 
 /** Where the job's changes start: merge base with the integration branch, or HEAD when on it. */
-function baseRef(repoRoot) {
+export function baseRef(repoRoot) {
   const head = git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim();
   if (INTEGRATION_BRANCHES.includes(head)) return "HEAD";
   for (const branch of INTEGRATION_BRANCHES) {

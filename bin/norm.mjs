@@ -46,10 +46,6 @@ Update:   npx @fujiezee/norm update          # product-repo adapters
 Then talk to the agent in plain language.
 
 Also:
-  norm live [--port N]              Open Norm FDE (isolated ~/.norm/live)
-  norm live config --provider deepseek --api-key …
-  norm live config --base-url … --api-key … --model …
-  norm live repo add [path]         Remember a product repo for dispatch (default: cwd)
   norm handoff [--run]   Restart services on develop after worktree remove
   norm security [--all]  Scan lines this job added (--all: whole repo) for secrets and risky code
   norm status | check | policy | version | self-update | upgrade | help
@@ -73,28 +69,8 @@ function parseArgs(argv) {
     policyMode: null,
     run: false,
     modeExplicit: false,
-    port: null,
-    liveConfig: false,
-    liveRepoAdd: false,
-    baseUrl: null,
-    apiKey: null,
-    model: null,
-    provider: null,
-    repoPath: null,
   }
   const rest = args.slice(1)
-  // norm live config …  |  norm live repo add …
-  if (out.cmd === 'live' && rest[0] === 'config') {
-    out.liveConfig = true
-    rest.shift()
-  } else if (out.cmd === 'live' && rest[0] === 'repo' && rest[1] === 'add') {
-    out.liveRepoAdd = true
-    rest.shift()
-    rest.shift()
-    if (rest[0] && !rest[0].startsWith('-')) {
-      out.repoPath = rest.shift()
-    }
-  }
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i]
     if (a === '--all') {
@@ -114,22 +90,7 @@ function parseArgs(argv) {
     else if (a === '--all-jobs') out.allJobs = true
     else if (a === '--strict' || a === '--gate') out.strict = true
     else if (a === '--run') out.run = true
-    else if (a === '--port') {
-      out.port = rest[++i]
-      if (!out.port) throw new Error('--port requires a value')
-    } else if (a === '--provider') {
-      out.provider = rest[++i]
-      if (out.provider == null) throw new Error('--provider requires a value')
-    } else if (a === '--base-url') {
-      out.baseUrl = rest[++i]
-      if (out.baseUrl == null) throw new Error('--base-url requires a value')
-    } else if (a === '--api-key') {
-      out.apiKey = rest[++i]
-      if (out.apiKey == null) throw new Error('--api-key requires a value')
-    } else if (a === '--model') {
-      out.model = rest[++i]
-      if (out.model == null) throw new Error('--model requires a value')
-    } else if (a === '--branch') {
+    else if (a === '--branch') {
       out.branch = rest[++i]
       if (!out.branch) throw new Error('--branch requires a value')
     } else if (POLICY_MODES.has(a) && out.cmd === 'policy') {
@@ -138,9 +99,7 @@ function parseArgs(argv) {
       throw new Error(`Unknown flag: ${a}`)
     } else if (out.cmd === 'policy' && POLICY_MODES.has(a)) {
       out.policyMode = a
-    } else if (out.liveRepoAdd && out.repoPath == null) {
-      out.repoPath = a
-    } else if (!out.liveConfig && !out.liveRepoAdd) {
+    } else {
       out.dir = a
     }
   }
@@ -366,7 +325,7 @@ function installReviewHooks(target) {
   })
 }
 
-const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/pr-gate.mjs', '.norm/hooks/security-gate.mjs']
+const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/pr-gate.mjs', '.norm/hooks/security-gate.mjs', '.norm/hooks/verify-gate.mjs']
 
 /**
  * Hook files that a request worktree would miss: not in git yet, or changed
@@ -859,10 +818,11 @@ function listFeatures(target) {
 
 // The review / PR gate applies to the active job only, so jobs accepted
 // before the gate existed keep their stamp in --all-jobs listings.
-function withReviewGate(target, feature) {
+// run: `norm check` runs the verify commands; `norm job` only reads the stored result.
+function withReviewGate(target, feature, { run = false } = {}) {
   if (!feature || feature.verdict !== 'accepted') return feature
   const branch = String(readJson(activeJobPath(target), null)?.branch || '')
-  const gate = jobGate(join(target, '.norm', 'specs', feature.name), target, { branch })
+  const gate = jobGate(join(target, '.norm', 'specs', feature.name), target, { branch, run })
   if (gate.ok) return feature
   return { ...feature, verdict: 'unaccepted', blockers: [gate.reason] }
 }
@@ -901,6 +861,7 @@ function checkWorkplace(target) {
     ['.claude/skills/ponytail-review/SKILL.md', 'method'],
     ['.norm/hooks/review-gate.mjs', 'method'],
     ['.norm/hooks/security-gate.mjs', 'method'],
+    ['.norm/hooks/verify-gate.mjs', 'method'],
     ['.agents/skills/norm-do/SKILL.md', 'method'],
     ['CLAUDE.md', 'method'],
     ['GEMINI.md', 'method'],
@@ -928,7 +889,7 @@ function checkDelivery(target, { allJobs, policy }) {
   const listed = listFeatures(target)
   const activeName = resolveActiveJobName(target, listed)
   const features = listed.map((f) =>
-    f.name === activeName ? withReviewGate(target, f) : f,
+    f.name === activeName ? withReviewGate(target, f, { run: true }) : f,
   )
   const active = features.find((f) => f.name === activeName) || null
 
@@ -1144,34 +1105,6 @@ function cmdHandoff(opts) {
   }
 }
 
-function cmdLive(opts) {
-  const script = join(PKG_ROOT, 'bin', 'norm-live.mjs')
-  if (!existsSync(script)) {
-    throw new Error('norm-live.mjs missing from package')
-  }
-  // Isolated desk: do NOT pass the user's cwd as a project root for serve/config.
-  const args = [script]
-  if (opts.liveRepoAdd) {
-    args.push('repo', 'add')
-    const target = opts.repoPath || resolve(opts.dir || '.')
-    args.push(target)
-  } else if (opts.liveConfig) {
-    args.push('config')
-    if (opts.provider) args.push('--provider', opts.provider)
-    if (opts.baseUrl) args.push('--base-url', opts.baseUrl)
-    if (opts.apiKey) args.push('--api-key', opts.apiKey)
-    if (opts.model) args.push('--model', opts.model)
-  } else if (opts.port) {
-    args.push('--port', String(opts.port))
-  }
-  void maybePrintUpdateHint()
-  const child = spawn(process.execPath, args, {
-    stdio: 'inherit',
-    cwd: opts.liveRepoAdd ? resolve(opts.dir || '.') : PKG_ROOT,
-  })
-  child.on('exit', (code) => process.exit(code ?? 0))
-}
-
 async function cmdVersion() {
   console.log(localPackageVersion())
   const info = await checkForUpdate({ force: true })
@@ -1210,7 +1143,9 @@ function main() {
         runSelfUpdate()
         break
       case 'live':
-        cmdLive(opts)
+        // The web desk was removed; its data in ~/.norm/live is left untouched.
+        console.error('norm live was removed: talk to Norm inside Claude Code, Cursor or another editor.')
+        process.exitCode = 1
         break
       case 'check':
         void maybePrintUpdateHint()
