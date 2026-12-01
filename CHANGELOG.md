@@ -2,57 +2,35 @@
 
 ## Unreleased
 
-### Fix: `norm check` does not trust a stored verify result
-
-- `norm check` and `node .norm/hooks/verify-gate.mjs` always run the `verify.json` commands again and never read `verify-gate.json`, so a pass written by hand (or by an agent) cannot get a job accepted there; stop hooks still read it as a quick nudge
-
-### Fix: gate result caches no longer dirty the checkout
-
-- `norm init` / `update` add `.norm/specs/*/verify-gate.json` and `.norm/specs/*/pr-gate.json` to `.gitignore`, so a stored gate result no longer leaves untracked files or blocks `git worktree remove`
+## 0.27.13 — 2026-12-02
 
 ### Breaking: Norm FDE web desk removed
 
 - `norm live` and the web desk at http://127.0.0.1:8787 are gone, along with its chat, dispatch, multi-worker orchestration, desk deploy (Cloudflare / Alibaba Cloud / AWS), deliverables page and architecture diagrams. Norm runs inside Claude Code, Cursor and the other editors `norm init` supports. `norm live` now says so and exits 1; data under `~/.norm/live` is left untouched
-- The commands in `.norm/memory/verify.json`, which only the desk used to run, are now a gate in `norm check` and the stop hooks (`.norm/hooks/verify-gate.mjs`). An accepted job needs them to pass on the current commit: `norm check` or `node .norm/hooks/verify-gate.mjs` runs them and stores the result; stop hooks read it. The commands committed on the integration branch win, so a job cannot weaken them. Repos whose `verify.json` still holds the default `npm test` but have no such script should commit their real test command (or `{ "waiver": "docs-only" }`) on `develop`
 - README, intro site, AGENTS.md, rules and the `norm-do` skill no longer describe the desk; the logo reads "Norm" (`docs/assets/norm-fde.svg` → `docs/assets/norm.svg`)
-- CI runs `npm test` in place of the desk smoke test
 
-### Fix: deliverable pages cannot call the Norm FDE desk
+### Breaking: tests must pass before a job counts as accepted
 
-- Deliverable pages (`/api/artifact/…`, `/api/result/…`) now open on their own loopback port, picked by the OS when the desk starts; existing :8787 links redirect there
-- The desk API refuses requests from that port, so scripts inside an agent-built page (including third-party ones) cannot change desk settings or dispatch work
-
-### Feat: security gate catches more
-
-- Secrets: Stripe live keys, Google API keys, JWTs, passwords inside connection URLs (placeholders such as `password` or `${PW}` are ignored), hardcoded `password` / `secret` / `api_key` / token values, and every private key header including PGP
-- Committed `.env` and `.env.local` / `.env.*.local` files; `.env.development` and similar framework files are read line by line instead
-- JS/TS: HTML built into `innerHTML` / `outerHTML`, `insertAdjacentHTML`, `document.write`, `dangerouslySetInnerHTML`; SQL built from strings; TLS verification turned off
-- Python: `pickle` / `marshal` / `dill` loads, `yaml.load` without `SafeLoader`, SQL built from strings, `verify=False`
-
-### Fix: a job cannot waive its own security gate
-
-- `"security": false` in `.norm/memory/verify.json` now counts only when committed on the integration branch (read at the merge base); a job branch that sets it is still checked
-- `security-scan: allow` needs a reason after it; without one the hit stands
-- Every line kept by an allow comment is listed for a human: `norm security`, `norm check` (`warn allowed …`) and the Norm FDE desk status line
+- The commands in `.norm/memory/verify.json`, which only the desk used to run, are now a gate in `norm check` and the stop hooks (`.norm/hooks/verify-gate.mjs`). An accepted job needs them to pass on the current commit
+- `norm check` and `node .norm/hooks/verify-gate.mjs` always run them and never trust a stored result; stop hooks read the stored result as a quick nudge
+- The commands committed on the integration branch win, so a job cannot weaken them. Repos whose `verify.json` still holds the default `npm test` but have no such script should commit their real test command (or `{ "waiver": "docs-only" }`) on `develop`
+- `norm init` / `update` add the gate result caches (`verify-gate.json`, `pr-gate.json`) to `.gitignore`
 
 ### Feat: security gate for every Norm repo
 
-- New `.norm/hooks/security-gate.mjs`, installed by `norm init` / `update`: an accepted stamp only counts when the lines the job added carry no committed secret (any file) or risky code (JS/TS: shell strings, `exec`, `eval`, `new Function`; Python: `shell=True`, `os.system`, `eval` / `exec`)
+- New `.norm/hooks/security-gate.mjs`, installed by `norm init` / `update`: an accepted stamp only counts when the lines the job added carry no committed secret or risky code. `norm check` and the stop hooks reopen a stamp with a hit
 - Only added lines count (merge base with `develop` / `main` / `master`, plus uncommitted and untracked files), so existing code never blocks a delivery
-- `norm check`, the agent stop hooks and the Norm FDE desk reopen a stamp with a hit; the desk shows "Security check failed"
-- Keep a checked line with `security-scan: allow <reason>` on it or the line above; turn the gate off with `"security": false` in `.norm/memory/verify.json`
-- `norm security` scans the job's added lines, `norm security --all` the whole repo; `npm run security` in this repo now uses it
-
-### Fix: desk API rejects cross-site and DNS-rebinding requests
-
-- `/api/*` on the Norm FDE desk now returns 403 unless `Host` and `Origin` are loopback (`127.0.0.1`, `localhost`, `[::1]`, any port). Before, a web page open in the same browser could POST to the desk, for example to change the model endpoint
-- A `jobId` that contains `/`, `\` or `..` is rejected before it becomes a path
+- Secrets (any file): AWS, GitHub, LLM, Slack, Stripe live and Google API keys, JWTs, passwords inside connection URLs (placeholders such as `password` or `${PW}` are ignored), hardcoded `password` / `secret` / `api_key` / token values, every private key header including PGP, and committed `.env` / `.env*.local` files
+- JS/TS: shell strings, `exec`, `eval`, `new Function`, HTML built into `innerHTML` / `outerHTML`, `insertAdjacentHTML`, `document.write`, `dangerouslySetInnerHTML`, SQL built from strings, TLS verification turned off
+- Python: `shell=True`, `os.system`, `eval` / `exec`, `pickle` / `marshal` / `dill` loads, `yaml.load` without `SafeLoader`, SQL built from strings, `verify=False`
+- Keep a checked line with `security-scan: allow <reason>` on it or the line above; the reason is required and every allowed line is listed in `norm security` and `norm check`
+- `"security": false` in `.norm/memory/verify.json` turns the gate off only when committed on the integration branch, so a job cannot waive its own gate
+- `norm security` scans the job's added lines, `norm security --all` the whole repo
 
 ### Feat: security checks for Norm itself
 
-- `npm run security` scans for committed secrets and risky patterns (shell-string commands, `eval`, `new Function`); reviewed call sites carry a `security-scan: allow <reason>` comment
-- CI runs the scan, semgrep (`p/javascript`, `p/nodejs`) and gitleaks over full history
-- `.norm/memory/testing.md` adds the SEC level and a risk row for process spawning, input-built paths, `/api/*` routes and credentials
+- `npm run security` runs the gate over the whole repo; CI runs it plus semgrep (`p/javascript`, `p/nodejs`) and gitleaks over full history
+- `.norm/memory/testing.md` adds the SEC level and a risk row for process spawning, input-built paths, HTTP routes and credentials
 
 ### Fix: GitHub Pages deploy finds its artifact
 
@@ -60,14 +38,13 @@
 
 ### Feat: intro site redesign
 
-- The intro site now covers what Norm does today: delivery flow with the review gate, editor-side capabilities (Ponytail review, optional PR mode), Norm FDE with a desk sketch, the three digital-employee roles, deploy targets, and install / update commands
+- The intro site covers what Norm does today: delivery flow, editor-side capabilities, the gates before "done" (security, tests, review, optional PR mode), and install / update commands
 - Sticky section nav; layout tested at 375px and 1280px
-- The site no longer shows the former name
-- The site is now in English
+- The site no longer shows the former name and is in English
 
 ### Chore: repository is `fujiezee/norm`
 
-- The GitHub repository moved from `Duaer/duaer-spec` to `fujiezee/norm` (old links redirect); package metadata, docs, desk links and the GitHub stars check point at the new repo
+- The GitHub repository moved from `Duaer/duaer-spec` to `fujiezee/norm` (old links redirect); package metadata and docs point at the new repo
 - The intro site is now https://fujiezee.github.io/norm/
 
 ## 0.27.12 — 2026-11-24
