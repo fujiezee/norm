@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { reviewInstructions, reviewPasses } from "../.norm/hooks/review-gate.mjs";
 import { prInstructions, prPasses } from "../.norm/hooks/pr-gate.mjs";
+import { securityInstructions, securityPasses } from "../.norm/hooks/security-gate.mjs";
 
 function reopened(delivery, gate) {
   const next = { ...delivery, status: "open", gate };
@@ -355,6 +356,24 @@ export function evaluateVerifyGate({
     state,
     frozen: { commands: contract.commands, timeoutSec: contract.timeoutSec },
     nudge: result === "pass" ? null : nudgeOf(result, state.command, state.exitCode, head?.tail),
+  };
+}
+
+/**
+ * After machine verify passed: an accept whose added lines carry a secret or
+ * risky pattern reopens. Returns null when the stamp stands.
+ */
+export function securityGateReopen(delivery, security) {
+  if (securityPasses(security)) return null;
+  const gate = { result: "security", findings: security.findings };
+  return {
+    delivery: reopened(delivery, gate),
+    gate,
+    nudge: {
+      fingerprint: `SECURITY:${security.findings.map((f) => `${f.file}:${f.line}:${f.rule}`).join(",")}`,
+      result: "review",
+      instructions: securityInstructions(security),
+    },
   };
 }
 

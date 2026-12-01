@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Delivery gate. A job stamped accepted only counts when the Brief's
- * review.md says `Verdict: Ship.` for the current code and, in PR mode
+ * Delivery gate. A job stamped accepted only counts when its added lines pass
+ * security-gate.mjs, the Brief's review.md says `Verdict: Ship.` for the
+ * current code and, in PR mode
  * (pr-gate.mjs), its PR is merged. Shared by
  * `norm check` / `norm job`, the FDE desk, and the agent stop hooks:
  *
@@ -15,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { prInstructions, prPasses, prReason, prStatus, readPrConfig } from "./pr-gate.mjs";
+import { securityInstructions, securityPasses, securityReason, securityStatus } from "./security-gate.mjs";
 
 export const REVIEW_FILE = "review.md";
 export const MAX_ROUNDS = 2;
@@ -124,11 +126,20 @@ export function reviewInstructions(featureDir, status) {
 }
 
 /**
- * Everything an accepted stamp needs: a passing review, then (PR mode) a
- * merged PR. `stuck` = a human must decide, so hooks and the desk stop pushing.
+ * Everything an accepted stamp needs: no risky lines added, a passing review,
+ * then (PR mode) a merged PR. `stuck` = a human must decide, so hooks and the desk stop pushing.
  * @returns {{ ok: boolean, stuck?: boolean, reason?: string, instructions?: string }}
  */
 export function jobGate(featureDir, repoRoot, { branch = "" } = {}) {
+  // First: fixing a risky line changes code, which would stale the review anyway.
+  const security = securityStatus(repoRoot);
+  if (!securityPasses(security)) {
+    return {
+      ok: false,
+      reason: securityReason(security),
+      instructions: securityInstructions(security),
+    };
+  }
   const review = reviewStatus(featureDir, repoRoot, { branch });
   if (!reviewPasses(review)) {
     return {

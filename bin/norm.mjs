@@ -27,6 +27,7 @@ import {
   runSelfUpdate,
 } from './update-check.mjs'
 import { jobGate } from '../.norm/hooks/review-gate.mjs'
+import { runSecurityCli } from '../.norm/hooks/security-gate.mjs'
 import { migrateLegacyRepo } from './legacy-names.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -50,6 +51,7 @@ Also:
   norm live config --base-url … --api-key … --model …
   norm live repo add [path]         Remember a product repo for dispatch (default: cwd)
   norm handoff [--run]   Restart services on develop after worktree remove
+  norm security [--all]  Scan lines this job added (--all: whole repo) for secrets and risky code
   norm status | check | policy | version | self-update | upgrade | help
 
 Init options: --all | --method | --ops | --force | --branch <n> | --here
@@ -364,7 +366,7 @@ function installReviewHooks(target) {
   })
 }
 
-const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/pr-gate.mjs']
+const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/pr-gate.mjs', '.norm/hooks/security-gate.mjs']
 
 /**
  * Hook files that a request worktree would miss: not in git yet, or changed
@@ -898,6 +900,7 @@ function checkWorkplace(target) {
     ['.claude/skills/ponytail/SKILL.md', 'method'],
     ['.claude/skills/ponytail-review/SKILL.md', 'method'],
     ['.norm/hooks/review-gate.mjs', 'method'],
+    ['.norm/hooks/security-gate.mjs', 'method'],
     ['.agents/skills/norm-do/SKILL.md', 'method'],
     ['CLAUDE.md', 'method'],
     ['GEMINI.md', 'method'],
@@ -1091,6 +1094,11 @@ Not a git merge lock.
 `)
 }
 
+function cmdSecurity(opts) {
+  // `--all` reuses the init flag parser, which records it as mode 'all'.
+  process.exitCode = runSecurityCli(resolve(opts.dir), { all: opts.modeExplicit && opts.mode === 'all' })
+}
+
 function cmdHandoff(opts) {
   const target = resolve(opts.dir)
   const cfg = readJson(join(target, '.norm', 'handoff.json'), defaultHandoff())
@@ -1206,6 +1214,9 @@ function main() {
       case 'check':
         void maybePrintUpdateHint()
         cmdCheck(opts)
+        break
+      case 'security':
+        cmdSecurity(opts)
         break
       case 'handoff':
         cmdHandoff(opts)

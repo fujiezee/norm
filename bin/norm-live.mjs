@@ -37,9 +37,11 @@ import {
   regressionLane,
   prGateReopen,
   reviewGateReopen,
+  securityGateReopen,
   verifyNudgePrompt,
 } from "./live-verify-gate.mjs";
 import { reviewStatus } from "../.norm/hooks/review-gate.mjs";
+import { securityStatus } from "../.norm/hooks/security-gate.mjs";
 import { MAX_CI_ROUNDS, prStatus, readPrConfig } from "../.norm/hooks/pr-gate.mjs";
 
 // gh is a network call; Progress polls every 3 s.
@@ -5973,8 +5975,13 @@ function dispatchStatus(jobId) {
     if (accepted && verifyGate && verifyGate.result && verifyGate.result !== "pass") {
       accepted = false;
     }
-    // Machine verify passed → the Ponytail review must pass too, or the stamp reopens.
+    // Machine verify passed → added lines must pass the security gate and the
+    // Ponytail review, or the stamp reopens.
     let reopen =
+      accepted && verifyGate?.result === "pass" && featureDir
+        ? securityGateReopen(delivery, securityStatus(dispatch.worktreePath))
+        : null;
+    reopen ||=
       accepted && verifyGate?.result === "pass" && featureDir
         ? reviewGateReopen(
             delivery,

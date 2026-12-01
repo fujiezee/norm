@@ -7399,6 +7399,8 @@ function fillRunProgress(block, data) {
         ? t(prKey, { round: String(gate.round ?? "") })
         : gate.result === "review" && reviewKey
         ? t(reviewKey, { round: String(gate.round ?? "") })
+        : gate.result === "security"
+        ? t("verify.security", { count: String(gate.findings?.length ?? "") })
         : gate.result === "fail"
         ? t("verify.fail", {
             command: gate.command || "",

@@ -40,6 +40,7 @@ export const ja = {
   "verify.reviewMissing": "コードレビューがありません（review.md）",
   "verify.reviewFix": "コードレビュー第 {round} ラウンド不合格",
   "verify.reviewStale": "レビュー後にコードが変更されました。再レビューが必要です",
+  "verify.security": "セキュリティチェック未通過：危険な行が {count} 件追加されています",
   "verify.reviewStuck": "コードレビューが {round} ラウンド後も不合格。人の判断が必要です",
   "verify.prNone": "PR がまだありません",
   "verify.prClosed": "PR がマージされずにクローズされました",

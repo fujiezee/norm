@@ -40,6 +40,7 @@ export const ko = {
   "verify.reviewMissing": "코드 리뷰 없음 (review.md)",
   "verify.reviewFix": "코드 리뷰 {round}차 미통과",
   "verify.reviewStale": "리뷰 후 코드가 변경됨, 다시 리뷰 필요",
+  "verify.security": "보안 검사 실패: 위험한 코드 {count}줄 추가됨",
   "verify.reviewStuck": "코드 리뷰 {round}차 후에도 미통과, 사람의 확인 필요",
   "verify.prNone": "아직 PR 없음",
   "verify.prClosed": "PR이 병합 없이 닫힘",

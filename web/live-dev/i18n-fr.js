@@ -40,6 +40,7 @@ export const fr = {
   "verify.reviewMissing": "Revue de code manquante (review.md)",
   "verify.reviewFix": "Revue de code tour {round} non validée",
   "verify.reviewStale": "Le code a changé après la revue ; relancer la revue",
+  "verify.security": "Contrôle de sécurité échoué : {count} ligne(s) à risque ajoutée(s)",
   "verify.reviewStuck": "Revue de code toujours en échec après {round} tours ; intervention humaine requise",
   "verify.prNone": "Pas encore de PR",
   "verify.prClosed": "PR fermée sans merge",

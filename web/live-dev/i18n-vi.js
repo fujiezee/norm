@@ -40,6 +40,7 @@ export const vi = {
   "verify.reviewMissing": "Thiếu review code (review.md)",
   "verify.reviewFix": "Review code vòng {round} chưa đạt",
   "verify.reviewStale": "Code đã thay đổi sau review; cần review lại",
+  "verify.security": "Kiểm tra bảo mật không đạt: thêm {count} dòng có rủi ro",
   "verify.reviewStuck": "Review code vẫn chưa đạt sau {round} vòng; cần người xử lý",
   "verify.prNone": "Chưa có PR",
   "verify.prClosed": "PR đã đóng mà chưa merge",
