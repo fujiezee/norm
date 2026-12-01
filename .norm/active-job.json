@@ -1,5 +1,5 @@
 {
-  "feature": "324-release-02713",
-  "branch": "feat/release-02713",
-  "worktree": ".worktree/feat-release-02713"
+  "feature": "325-verify-non-git",
+  "branch": "fix/verify-non-git",
+  "worktree": ".worktree/fix-verify-non-git"
 }
