@@ -21,7 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Used when the job branch is not one of these; the diff starts at their merge base.
-const INTEGRATION_BRANCHES = ["develop", "main", "master"];
+export const INTEGRATION_BRANCHES = ["develop", "main", "master"];
 // The rule list below matches itself, so an unchanged copy of this file is
 // skipped; an edited copy is scanned like any file (no hiding place).
 const SELF_BYTES = fs.readFileSync(fileURLToPath(import.meta.url));

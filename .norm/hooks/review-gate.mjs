@@ -141,7 +141,7 @@ export function jobGate(featureDir, repoRoot, { branch = "", run = false } = {})
       instructions: securityInstructions(security),
     };
   }
-  const verify = verifyStatus(featureDir, repoRoot, { run });
+  const verify = verifyStatus(featureDir, repoRoot, { run, branch });
   if (!verifyPasses(verify)) {
     return { ok: false, reason: verifyReason(verify), instructions: verifyInstructions(verify) };
   }

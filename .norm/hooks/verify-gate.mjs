@@ -20,7 +20,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { baseRef } from "./security-gate.mjs";
+import { INTEGRATION_BRANCHES, baseRef } from "./security-gate.mjs";
 
 export const VERIFY_REL = ".norm/memory/verify.json";
 export const DOCS_WAIVER = "docs-only";
@@ -107,13 +107,19 @@ export function runVerifyCommands(repoRoot, commands, timeoutSec) {
 }
 
 /**
- * @returns {{ result: "pass"|"waived"|"missing"|"invalid"|"dirty"|"pending"|"fail", failed?: {command: string, exitCode: number, tail: string} }}
+ * @returns {{ result: "pass"|"waived"|"merged"|"missing"|"invalid"|"dirty"|"pending"|"fail", failed?: {command: string, exitCode: number, tail: string} }}
  * pending = not run on this commit yet; with `run` the commands run now.
+ * merged = reading only, off the job's branch: once merged, the base holds
+ * other jobs' commits too, so there is no job commit to compare (as review-gate).
  */
-export function verifyStatus(featureDir, repoRoot, { run = false } = {}) {
+export function verifyStatus(featureDir, repoRoot, { run = false, branch = "" } = {}) {
   const contract = resolveVerifyContract(repoRoot);
   if (contract.kind === "waiver") return { result: "waived" };
   if (contract.kind !== "commands") return { result: contract.kind };
+  if (!run) {
+    const current = git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim();
+    if (branch ? current !== branch : INTEGRATION_BRANCHES.includes(current)) return { result: "merged" };
+  }
   const head = cleanHead(repoRoot);
   if (!head) return { result: "dirty" };
   const key = `${head}\n${contract.commands.join("\n")}`;
@@ -135,7 +141,7 @@ export function verifyStatus(featureDir, repoRoot, { run = false } = {}) {
 }
 
 export function verifyPasses(status) {
-  return status.result === "pass" || status.result === "waived";
+  return status.result === "pass" || status.result === "waived" || status.result === "merged";
 }
 
 export function verifyReason(status) {

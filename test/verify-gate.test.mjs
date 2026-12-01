@@ -94,3 +94,16 @@ test("verify gate: missing contract blocks; the job may add one when develop has
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("verify gate: a merged job is not re-demanded on develop", () => {
+  const { dir, feature } = jobRepo({ commands: ["true"] });
+  try {
+    assert.equal(verifyStatus(feature, dir, { run: true, branch: "feat/demo" }).result, "pass");
+    git(dir, "switch", "-q", "develop");
+    git(dir, "merge", "-q", "--no-ff", "-m", "merge", "feat/demo");
+    assert.equal(verifyStatus(feature, dir, { branch: "feat/demo" }).result, "merged", "merge commit was never run");
+    assert.equal(hook(dir).stdout, "", "stop hook in the primary checkout stays quiet");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
