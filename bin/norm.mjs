@@ -570,18 +570,26 @@ This project uses **Norm**: coding agents are digital employees.
 `
 }
 
+// Gate result caches live in the Brief but are per-machine, never committed.
+const GITIGNORE_LINES = [
+  ['.worktree/', '# Norm: mandatory request worktrees (do not commit)'],
+  ['.norm/specs/*/verify-gate.json', '# Norm: gate result caches'],
+  ['.norm/specs/*/pr-gate.json', null],
+]
+
 function ensureWorktreeGitignore(target) {
   const gi = join(target, '.gitignore')
-  const line = '.worktree/'
   let text = existsSync(gi) ? readFileSync(gi, 'utf8') : ''
-  if (text.split(/\r?\n/).some((l) => l.trim() === line)) {
-    console.log('  .gitignore already ignores .worktree/')
+  const have = new Set(text.split(/\r?\n/).map((l) => l.trim()))
+  const missing = GITIGNORE_LINES.filter(([line]) => !have.has(line))
+  if (!missing.length) {
+    console.log('  .gitignore already has the Norm lines')
     return
   }
   if (text.length && !text.endsWith('\n')) text += '\n'
-  text += `# Norm: mandatory request worktrees (do not commit)\n${line}\n`
+  for (const [line, comment] of missing) text += `${comment ? `${comment}\n` : ''}${line}\n`
   writeFileSync(gi, text, 'utf8')
-  console.log('  .gitignore ← .worktree/')
+  console.log(`  .gitignore ← ${missing.map(([line]) => line).join(', ')}`)
 }
 
 function installOps(target, opts) {
