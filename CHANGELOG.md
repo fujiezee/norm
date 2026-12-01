@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fix: deliverable pages cannot call the Norm FDE desk
+
+- Deliverable pages (`/api/artifact/…`, `/api/result/…`) now open on their own loopback port, picked by the OS when the desk starts; existing :8787 links redirect there
+- The desk API refuses requests from that port, so scripts inside an agent-built page (including third-party ones) cannot change desk settings or dispatch work
+
 ### Feat: security gate catches more
 
 - Secrets: Stripe live keys, Google API keys, JWTs, passwords inside connection URLs (placeholders such as `password` or `${PW}` are ignored), hardcoded `password` / `secret` / `api_key` / token values, and every private key header including PGP

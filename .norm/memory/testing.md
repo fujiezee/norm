@@ -126,7 +126,10 @@ committed on the integration branch; a job branch cannot waive its own gate.
 
 Norm repo specifics: desk `/api/*` accepts loopback `Host` / `Origin` only (blocks DNS rebinding
 and cross-site calls). Path segments from HTTP (`jobId`, artifact paths) are
-validated before they reach `path.join`.
+validated before they reach `path.join`. Deliverable pages
+(`/api/artifact/*`, `/api/result/*`) open on a second loopback port picked by
+the OS; :8787 answers 302 there, and the desk API rejects that origin, so
+agent-built pages and their third-party scripts cannot drive the desk.
 
 Accepted risk: the verify gate and `norm handoff --run` run commands from the
 repo's own `.norm/memory/verify.json` / `.norm/handoff.json` through a shell.

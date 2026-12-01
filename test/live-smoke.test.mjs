@@ -140,6 +140,7 @@ async function waitForHttp(url, { timeoutMs = 15000 } = {}) {
 
 async function startLive({ home, port, baseUrl }) {
   fs.mkdirSync(path.join(home, "live"), { recursive: true });
+  writeDeliverableJob(home);
   fs.writeFileSync(
     path.join(home, "live", "config.json"),
     JSON.stringify(
@@ -191,15 +192,31 @@ async function startLive({ home, port, baseUrl }) {
 }
 
 /** fetch() cannot set Host, so security cases use a raw request. */
-function rawGet(base, pathname, headers) {
+function rawRequest(base, pathname, headers) {
   return new Promise((resolve, reject) => {
     const req = http.request(`${base}${pathname}`, { headers }, (res) => {
       res.resume();
-      res.on("end", () => resolve(res.statusCode));
+      res.on("end", () => resolve({ status: res.statusCode, location: res.headers.location }));
     });
     req.on("error", reject);
     req.end();
   });
+}
+
+const rawGet = async (base, pathname, headers) => (await rawRequest(base, pathname, headers)).status;
+
+/** A dispatched job whose worktree holds a deliverable page. */
+function writeDeliverableJob(home) {
+  const product = path.join(home, "product");
+  fs.mkdirSync(product, { recursive: true });
+  fs.writeFileSync(path.join(product, "index.html"), "<h1>deliverable</h1>\n");
+  const job = path.join(home, "live", "jobs", "900-deliverable");
+  fs.mkdirSync(job, { recursive: true });
+  fs.writeFileSync(path.join(job, "spec.md"), "# Deliverable\n");
+  fs.writeFileSync(
+    path.join(job, "job.json"),
+    JSON.stringify({ status: "dispatched", dispatch: { worktreePath: product } }),
+  );
 }
 
 async function freePort() {
@@ -481,6 +498,21 @@ test("live L3 smoke: desk shell + validate gate", async (t) => {
     }),
     200,
   );
+
+  // Deliverable pages: redirected off the desk origin; that origin cannot call the desk API.
+  const artifactPath = "/api/artifact/900-deliverable/index.html";
+  const redirect = await rawRequest(live.base, artifactPath);
+  assert.equal(redirect.status, 302);
+  const deliverable = new URL(redirect.location);
+  assert.equal(deliverable.hostname, "127.0.0.1");
+  assert.notEqual(deliverable.port, String(port));
+  assert.equal(deliverable.pathname, artifactPath);
+  const page = await fetch(`${live.base}${artifactPath}`);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /deliverable/);
+  assert.equal(await rawGet(deliverable.origin, "/api/config"), 404);
+  assert.equal(await rawGet(deliverable.origin, artifactPath, { host: "evil.example" }), 403);
+  assert.equal(await rawGet(live.base, "/api/config", { origin: deliverable.origin }), 403);
 
   const gh = await (await fetch(`${live.base}/api/github`)).json();
   assert.match(String(gh.url || ""), /github\.com\/fujiezee\/norm/);

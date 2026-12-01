@@ -7854,16 +7854,62 @@ function isLoopbackRequest(req) {
   return origin.startsWith("http://") && loopback(origin.slice("http://".length));
 }
 
+const DELIVERABLE_ROUTE = /^\/api\/(?:artifact|result)\//;
+
+/**
+ * Deliverable pages (agent-built HTML, maybe with third-party scripts) live on
+ * their own loopback origin, so their scripts cannot call the desk API.
+ */
+function serveDeliverables() {
+  const server = http.createServer((req, res) => {
+    const route =
+      (req.method === "GET" || req.method === "HEAD") &&
+      DELIVERABLE_ROUTE.test(req.url || "");
+    if (!route) {
+      send(res, 404, { error: "not found" });
+      return;
+    }
+    if (!isLoopbackRequest(req)) {
+      send(res, 403, { error: "forbidden origin" });
+      return;
+    }
+    void handleApi(req, res);
+  });
+  server.listen(0, "127.0.0.1");
+  return server;
+}
+
 function serve(port) {
   if (!fs.existsSync(WEB_ROOT)) {
     console.error("Missing web/live-dev");
     process.exit(1);
   }
   ensureLiveDirs();
+  const deliverables = serveDeliverables();
   const server = http.createServer((req, res) => {
     if ((req.url || "").startsWith("/api/")) {
-      if (!isLoopbackRequest(req)) {
+      const deliverablePort = deliverables.address()?.port;
+      let originPort = "";
+      try {
+        originPort = new URL(req.headers.origin).port;
+      } catch {
+        // no or opaque Origin
+      }
+      if (!isLoopbackRequest(req) || originPort === String(deliverablePort)) {
         send(res, 403, { error: "forbidden origin" });
+        return;
+      }
+      if (DELIVERABLE_ROUTE.test(req.url) && (req.method === "GET" || req.method === "HEAD")) {
+        // Existing links stay on :8787; the page itself opens on its own origin.
+        if (!deliverablePort) {
+          send(res, 503, { error: "deliverable server starting" });
+          return;
+        }
+        res.writeHead(302, {
+          location: `http://127.0.0.1:${deliverablePort}${req.url}`,
+          "cache-control": "no-store",
+        });
+        res.end();
         return;
       }
       void handleApi(req, res);
