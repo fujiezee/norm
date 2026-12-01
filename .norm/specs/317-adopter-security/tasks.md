@@ -8,6 +8,6 @@
 - [x] T6 `norm security` / `norm security --all`; `npm run security` uses it; remove `scripts/security-scan.mjs`
 - [x] T7 Tests: added hit fails; allow passes; untouched old hit ignored; off switch; Python rule
 - [x] T8 Hook commit reminder lists the new hook file
-- [ ] T9 `norm-do` Accept step + `testing.md` SEC level for adopters
-- [ ] T10 CHANGELOG Unreleased
+- [x] T9 `norm-do` Accept step + `testing.md` SEC level for adopters
+- [x] T10 CHANGELOG Unreleased
 - [ ] T11 Review Ship, stamp, merge to `develop`

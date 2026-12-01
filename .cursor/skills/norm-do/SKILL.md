@@ -74,6 +74,16 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
    implement them when small enough; otherwise one clear remaining note.
    Never accept on Spec match alone when required levels were not run.
 
+   **Security gate (enforced):** run `node .norm/hooks/security-gate.mjs`
+   before the stamp; it scans only the lines this job added. Each hit is a
+   `- [ ]` task: remove the secret (and rotate it), pass arguments as an array
+   instead of a shell string, drop `eval`. Keep a line only when its input is
+   trusted or checked, with `security-scan: allow <reason>` on it or the line
+   above. When the job spawns processes, builds file paths from input, adds an
+   HTTP route or handles credentials, also run the `security-review` skill on
+   the diff. `norm check`, the stop hooks and the FDE desk reopen a stamp with
+   a hit.
+
    **Review gate (enforced):** before the stamp, commit, run the
    `ponytail-review` skill on the job diff against the integration branch, and
    write `review.md` in the Brief: `Round: N`, `Commit: <git rev-parse HEAD>`,
