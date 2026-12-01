@@ -10,5 +10,5 @@
 - [x] T8 Hook commit reminder lists the new hook file
 - [x] T9 `norm-do` Accept step + `testing.md` SEC level for adopters
 - [x] T10 CHANGELOG Unreleased
-- [ ] T11 Review Ship, stamp, merge to `develop`
+- [x] T11 Review Ship, stamp, merge to `develop`
 - [x] R1 Review round 1 Must fix 1: pin git diff prefixes so user diff config cannot hide files
