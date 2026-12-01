@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Fix: desk API rejects cross-site and DNS-rebinding requests
+
+- `/api/*` on the Norm FDE desk now returns 403 unless `Host` and `Origin` are loopback (`127.0.0.1`, `localhost`, `[::1]`, any port). Before, a web page open in the same browser could POST to the desk, for example to change the model endpoint
+- A `jobId` that contains `/`, `\` or `..` is rejected before it becomes a path
+
+### Feat: security checks for Norm itself
+
+- `npm run security` scans for committed secrets and risky patterns (shell-string commands, `eval`, `new Function`); reviewed call sites carry a `security-scan: allow <reason>` comment
+- CI runs the scan, semgrep (`p/javascript`, `p/nodejs`) and gitleaks over full history
+- `.norm/memory/testing.md` adds the SEC level and a risk row for process spawning, input-built paths, `/api/*` routes and credentials
+
 ### Fix: GitHub Pages deploy finds its artifact
 
 - The Pages workflow and the adopter template `deploy-github-pages.yml` now upload in a `build` job and deploy in a separate `deploy` job, like GitHub's starter workflow; deploying in the upload job intermittently failed with "No artifacts named github-pages"

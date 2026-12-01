@@ -25,7 +25,7 @@ Out of scope: gate for adopting repos (phase 2); external scanners such as
 nuclei; probing any non-local target.
 
 Accepted risk (documented, not changed): the verify gate runs commands from the
-repo's own `.norm/verify.json` with a shell, the same trust boundary as npm
+repo's own `.norm/memory/verify.json` with a shell, the same trust boundary as npm
 scripts.
 
 ## Acceptance
@@ -37,4 +37,5 @@ scripts.
    ports included).
 3. A `jobId` containing `/`, `\` or `..` is rejected.
 4. `npm test` and `npm run test:live` pass; CI workflow runs the security step.
-5. Version 0.27.13, merged to `develop`, not pushed.
+5. CHANGELOG `Unreleased` entry, merged to `develop`, not pushed. No version
+   bump: this repo bumps in a dedicated release job.
