@@ -40,6 +40,7 @@ export const ptBR = {
   "verify.reviewMissing": "Falta a revisão de código (review.md)",
   "verify.reviewFix": "Revisão de código rodada {round} não aprovada",
   "verify.reviewStale": "O código mudou após a revisão; revisar novamente",
+  "verify.security": "Verificação de segurança falhou: {count} linha(s) de risco adicionada(s)",
   "verify.reviewStuck": "A revisão de código continua reprovada após {round} rodadas; precisa de uma pessoa",
   "verify.prNone": "Ainda sem PR",
   "verify.prClosed": "PR fechado sem merge",

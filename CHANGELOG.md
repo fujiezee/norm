@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Feat: security gate for every Norm repo
+
+- New `.norm/hooks/security-gate.mjs`, installed by `norm init` / `update`: an accepted stamp only counts when the lines the job added carry no committed secret (any file) or risky code (JS/TS: shell strings, `exec`, `eval`, `new Function`; Python: `shell=True`, `os.system`, `eval` / `exec`)
+- Only added lines count (merge base with `develop` / `main` / `master`, plus uncommitted and untracked files), so existing code never blocks a delivery
+- `norm check`, the agent stop hooks and the Norm FDE desk reopen a stamp with a hit; the desk shows "Security check failed"
+- Keep a checked line with `security-scan: allow <reason>` on it or the line above; turn the gate off with `"security": false` in `.norm/memory/verify.json`
+- `norm security` scans the job's added lines, `norm security --all` the whole repo; `npm run security` in this repo now uses it
+
 ### Fix: desk API rejects cross-site and DNS-rebinding requests
 
 - `/api/*` on the Norm FDE desk now returns 403 unless `Host` and `Origin` are loopback (`127.0.0.1`, `localhost`, `[::1]`, any port). Before, a web page open in the same browser could POST to the desk, for example to change the model endpoint

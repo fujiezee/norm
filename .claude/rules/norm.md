@@ -27,7 +27,10 @@ For new behavior, fixes, refactors that change product behavior, or architecture
    `review.md` in the Brief (`Round: N`, `Commit: <sha>`, full report). Only
    `Verdict: Ship.` passes; Must fix items become `tasks.md` items, at most 2
    rounds, then stop for a human. `norm check`, the stop hooks and the desk
-   reopen any stamp without a passing, current review.
+   reopen any stamp without a passing, current review. Before that,
+   `node .norm/hooks/security-gate.mjs` must be clean for the lines the job
+   added (fix each hit, or keep a checked line with `security-scan: allow
+   <reason>`); the same gates reopen a stamp with a hit.
 3. If the ask is vague: restate precise goal / scope / acceptance and wait for
    confirm (or ≤3 blocking questions) before coding. Do not invent product
    decisions silently.

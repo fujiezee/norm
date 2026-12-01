@@ -1,5 +1,5 @@
 {
-  "feature": "316-self-security",
-  "branch": "feat/self-security",
-  "worktree": ".worktree/feat-self-security"
+  "feature": "317-adopter-security",
+  "branch": "feat/adopter-security",
+  "worktree": ".worktree/feat-adopter-security"
 }

@@ -46,6 +46,9 @@ commands, phase names, or CLI flags.
    `Commit: <sha>`, full report). Only `Verdict: Ship.` passes; Must fix items
    become tasks, at most 2 rounds. `norm check`, the agent stop hooks and the
    FDE desk all reopen a stamp without a passing, current review.
+   Before that, `node .norm/hooks/security-gate.mjs` must be clean for the
+   lines the job added (fix each hit, or keep a checked line with
+   `security-scan: allow <reason>`); the same gates reopen a stamp with a hit.
 6. One handoff line; never claim done unless `delivery.json` is `accepted`
    and the review passed.
 

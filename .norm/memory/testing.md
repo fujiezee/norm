@@ -14,7 +14,7 @@ documents a change.
 | **L2** | Integration / product acceptance at changed boundaries | project acceptance or integration suite | When boundaries or core paths change |
 | **L3** | Automated E2E / protocol smoke for user-visible paths | **`npm run test:live`** (live desk shell + `/api/validate` gate; mock LLM, no paid API) | When live desk UI / protocol UX changes |
 | **L4** | Manual account / device path when automation cannot cover auth or real data | documented steps in the Brief | When UI/auth and no automated substitute |
-| **SEC** | Secret scan + risky-pattern rules (shell strings, `eval`, `new Function`) | **`npm run security`**; CI also runs semgrep and gitleaks | Every code change (seconds) |
+| **SEC** | Secret scan + risky-pattern rules on the lines the job added (JS/TS, Python; secrets in any file) | **`node .norm/hooks/security-gate.mjs`** (whole repo: `--all`; this repo: `npm run security`, and CI also runs semgrep and gitleaks) | Every code change (seconds); enforced by the accept gates |
 
 IDE Browser / MCP exploration is **optional discovery**. It does **not** replace
 L3 when `npm run test:live` covers the touched path.
@@ -28,7 +28,7 @@ L3 when `npm run test:live` covers the touched path.
 | API / data / core path | L0 + L1 + L2 (or documented equivalent) |
 | User-visible or protocol-visible UI/UX (live desk) | L0 + **`npm run test:live` (L3)** + update E2E catalog |
 | Auth / payments / irreversible ops | Above + L4 if L3 cannot cover |
-| Spawns processes, builds file paths from input, adds or changes an `/api/*` route, or handles credentials | Above + SEC + `security-review` of the diff; new trust boundary gets a test |
+| Spawns processes, builds file paths from input, adds or changes an HTTP route, or handles credentials | Above + SEC + `security-review` of the diff; new trust boundary gets a test |
 
 Prefer **targeted subsets** over full monorepo suites. Do not skip a required
 level without an explicit waiver in the feature docs (`tasks.md` or Spec).
@@ -113,11 +113,16 @@ an existing `verify.json`.
 
 ## Security (SEC)
 
-`npm run security` must exit 0. A reviewed, trusted call site carries a
-`security-scan: allow <reason>` comment (or `nosemgrep: <rule> -- <reason>`);
-never suppress without a reason.
+`node .norm/hooks/security-gate.mjs` must print clean before the accept
+stamp. It reads only lines the job added (from the merge base with
+`develop` / `main` / `master`, plus uncommitted and untracked files), so old
+code never blocks. `norm check`, the stop hooks and the FDE desk reopen a
+stamp with a hit. A reviewed, trusted line carries a
+`security-scan: allow <reason>` comment on it or the line above (semgrep in
+this repo: `nosemgrep: <rule> -- <reason>`); never suppress without a reason.
+`.norm/memory/verify.json` `"security": false` turns the gate off.
 
-Desk `/api/*` accepts loopback `Host` / `Origin` only (blocks DNS rebinding
+Norm repo specifics: desk `/api/*` accepts loopback `Host` / `Origin` only (blocks DNS rebinding
 and cross-site calls). Path segments from HTTP (`jobId`, artifact paths) are
 validated before they reach `path.join`.
 

@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { parseAddedLines, securityStatus } from "../.norm/hooks/security-gate.mjs";
+import { securityGateReopen } from "../bin/live-verify-gate.mjs";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CLI = path.join(ROOT, "bin", "norm.mjs");
+const HOOK = path.join(ROOT, ".norm", "hooks", "security-gate.mjs");
+
+// Planted values are split so this file does not trip the gate itself.
+const AWS = "AKIA" + "ABCDEFGHIJKLMNOP";
+const PY_SHELL = "subprocess.run(cmd, shell" + "=True)";
+const ALLOW = "# security-scan" + ": allow cmd is a constant";
+
+function git(dir, ...args) {
+  const r = spawnSync(
+    "git",
+    ["-C", dir, "-c", "user.email=t@example.com", "-c", "user.name=t", ...args],
+    { encoding: "utf8" },
+  );
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+}
+
+function write(dir, rel, text) {
+  fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+  fs.writeFileSync(path.join(dir, rel), text);
+}
+
+/** develop holds an old hit in legacy.py; the job runs on feat/demo. */
+function jobRepo() {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "norm-security-"));
+  write(dir, "legacy.py", `import subprocess\n${PY_SHELL}\n`);
+  git(dir, "init", "-q", "-b", "develop");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "init");
+  git(dir, "switch", "-qc", "feat/demo");
+  return dir;
+}
+
+const hits = (status) => status.findings.map((f) => `${f.file}:${f.line}:${f.rule}`).sort();
+
+test("security gate flags only lines the job added", () => {
+  const dir = jobRepo();
+  try {
+    assert.equal(securityStatus(dir).result, "pass", "old hit on develop does not block");
+
+    // Touching the old file without adding a risky line still passes.
+    write(dir, "legacy.py", `import subprocess\n${PY_SHELL}\nprint("ok")\n`);
+    git(dir, "commit", "-qam", "touch legacy");
+    write(dir, "run.py", `import subprocess\n${PY_SHELL}\n`); // untracked
+    write(dir, "notes.md", `key ${AWS}\n`);
+    git(dir, "add", "notes.md"); // staged, not committed
+
+    const status = securityStatus(dir);
+    assert.equal(status.result, "fail");
+    assert.deepEqual(hits(status), ["notes.md:1:AWS access key", "run.py:2:shell=True"]);
+
+    write(dir, "run.py", `import subprocess\n${ALLOW}\n${PY_SHELL}\n`);
+    fs.rmSync(path.join(dir, "notes.md"));
+    git(dir, "rm", "-q", "--cached", "notes.md");
+    assert.equal(securityStatus(dir).result, "pass", "allow comment on the line above");
+
+    assert.deepEqual(hits(securityStatus(dir, { all: true })), ["legacy.py:2:shell=True"]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("security gate ignores user diff prefix config", () => {
+  const dir = jobRepo();
+  try {
+    write(dir, "a b/app.py", `${PY_SHELL}\n`);
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "job");
+    for (const [key, value] of [["diff.mnemonicPrefix", "true"], ["diff.noprefix", "true"]]) {
+      git(dir, "config", key, value);
+      assert.deepEqual(hits(securityStatus(dir)), ["a b/app.py:1:shell=True"], key);
+      git(dir, "config", "--unset", key);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("security gate is off when verify.json says so", () => {
+  const dir = jobRepo();
+  try {
+    write(dir, "run.py", `${PY_SHELL}\n`);
+    assert.equal(securityStatus(dir).result, "fail");
+    write(dir, ".norm/memory/verify.json", '{"commands":["true"],"security":false}\n');
+    assert.equal(securityStatus(dir).result, "off");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("norm check treats an accepted job with a risky added line as not accepted", () => {
+  const dir = jobRepo();
+  try {
+    const feature = path.join(dir, ".norm", "specs", "001-demo");
+    write(dir, ".norm/active-job.json", '{"feature":"001-demo","branch":"feat/demo"}\n');
+    write(feature, "spec.md", "# Demo\n");
+    write(feature, "tasks.md", "- [x] T001 done\n");
+    write(feature, "delivery.json", '{"status":"accepted"}\n');
+    write(dir, "app.js", `spawn(cmd, { shell` + `: true });\n`);
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "job");
+    write(feature, "review.md", `Round: 1\nCommit: ${git(dir, "rev-parse", "HEAD")}\nVerdict: Ship.\n`);
+
+    const r = spawnSync(process.execPath, [CLI, "check", dir, "--delivery", "--strict"], { encoding: "utf8" });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /security: 1 risky line\(s\) added \(app\.js:1 shell:\s*true\)/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("desk reopens an accepted stamp on a security hit", () => {
+  const stamp = { status: "accepted", acceptedAt: "t" };
+  assert.equal(securityGateReopen(stamp, { result: "pass", findings: [] }), null);
+  assert.equal(securityGateReopen(stamp, { result: "off", findings: [] }), null);
+  const findings = [{ file: "a.js", line: 3, rule: "eval" }];
+  const r = securityGateReopen(stamp, { result: "fail", findings });
+  assert.equal(r.delivery.status, "open");
+  assert.equal(r.delivery.acceptedAt, undefined);
+  assert.deepEqual(r.gate, { result: "security", findings });
+  assert.match(r.nudge.instructions, /a\.js:3 {2}eval/);
+  assert.equal(stamp.status, "accepted", "input not mutated");
+});
+
+test("parseAddedLines reads -U0 hunks and skips deleted files", () => {
+  const diff = [
+    "diff --git a/x.js b/x.js",
+    "--- a/x.js",
+    "+++ b/x.js",
+    "@@ -2 +2,2 @@",
+    "-old",
+    "+new a",
+    "+new b",
+    "@@ -9,0 +11 @@",
+    "+tail",
+    "diff --git a/gone.js b/gone.js",
+    "--- a/gone.js",
+    "+++ /dev/null",
+    "@@ -1 +0,0 @@",
+    "-bye",
+  ].join("\n");
+  const added = parseAddedLines(diff);
+  assert.deepEqual([...added.keys()], ["x.js"]);
+  assert.deepEqual([...added.get("x.js")], [2, 3, 11]);
+});
+
+test("hook CLI runs from a spaced, symlinked path", () => {
+  const dir = jobRepo();
+  // mkdtemp on macOS sits under /var -> /private/var; the space covers URL encoding.
+  const hookDir = path.join(fs.mkdtempSync(path.join(tmpdir(), "norm-sechook-")), "a b");
+  try {
+    fs.mkdirSync(hookDir);
+    const hook = path.join(hookDir, "security-gate.mjs");
+    fs.copyFileSync(HOOK, hook);
+    write(dir, "run.py", `${PY_SHELL}\n`);
+    const r = spawnSync(process.execPath, [hook], { cwd: dir, encoding: "utf8" });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /run\.py:1 {2}shell=True/);
+  } finally {
+    fs.rmSync(path.dirname(hookDir), { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("this repo has no risky lines", () => {
+  assert.deepEqual(securityStatus(ROOT, { all: true }).findings, []);
+});

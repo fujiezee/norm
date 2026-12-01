@@ -68,6 +68,6 @@
     "live": "node ./bin/norm-live.mjs",
     "test": "node --test test/**/*.test.mjs",
     "test:live": "node --test test/live-smoke.test.mjs",
-    "security": "node scripts/security-scan.mjs"
+    "security": "node ./bin/norm.mjs security --all"
   }
 }
