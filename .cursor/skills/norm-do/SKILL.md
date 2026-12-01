@@ -79,7 +79,9 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
    `- [ ]` task: remove the secret (and rotate it), pass arguments as an array
    instead of a shell string, drop `eval`. Keep a line only when its input is
    trusted or checked, with `security-scan: allow <reason>` on it or the line
-   above. When the job spawns processes, builds file paths from input, adds an
+   above; the reason is required and every allowed line is shown to the human,
+   so name each one in the handoff. Never set `"security": false` yourself:
+   only a human commit on the integration branch turns the gate off. When the job spawns processes, builds file paths from input, adds an
    HTTP route or handles credentials, also run the `security-review` skill on
    the diff. `norm check`, the stop hooks and the FDE desk reopen a stamp with
    a hit.

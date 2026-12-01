@@ -6,5 +6,5 @@
 - [x] T4 `norm check` prints allowed hits as `warn`
 - [x] T5 Desk payload `securityAllowed` + status line in 11 locales
 - [x] T6 Tests: job-branch off switch ignored; develop off switch honored; reasonless allow fails; allowed listed in CLI and check
-- [ ] T7 Docs: norm-do, AGENTS.md, rules, testing.md, CHANGELOG
+- [x] T7 Docs: norm-do, AGENTS.md, rules, testing.md, CHANGELOG
 - [ ] T8 Review Ship, stamp, merge to `develop`

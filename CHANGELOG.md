@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fix: a job cannot waive its own security gate
+
+- `"security": false` in `.norm/memory/verify.json` now counts only when committed on the integration branch (read at the merge base); a job branch that sets it is still checked
+- `security-scan: allow` needs a reason after it; without one the hit stands
+- Every line kept by an allow comment is listed for a human: `norm security`, `norm check` (`warn allowed …`) and the Norm FDE desk status line
+
 ### Feat: security gate for every Norm repo
 
 - New `.norm/hooks/security-gate.mjs`, installed by `norm init` / `update`: an accepted stamp only counts when the lines the job added carry no committed secret (any file) or risky code (JS/TS: shell strings, `exec`, `eval`, `new Function`; Python: `shell=True`, `os.system`, `eval` / `exec`)

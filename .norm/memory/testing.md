@@ -119,8 +119,10 @@ stamp. It reads only lines the job added (from the merge base with
 code never blocks. `norm check`, the stop hooks and the FDE desk reopen a
 stamp with a hit. A reviewed, trusted line carries a
 `security-scan: allow <reason>` comment on it or the line above (semgrep in
-this repo: `nosemgrep: <rule> -- <reason>`); never suppress without a reason.
-`.norm/memory/verify.json` `"security": false` turns the gate off.
+this repo: `nosemgrep: <rule> -- <reason>`). The reason is required, and every
+allowed line is listed for a human (`norm security`, `norm check`, the desk).
+`"security": false` in `.norm/memory/verify.json` turns the gate off only when
+committed on the integration branch; a job branch cannot waive its own gate.
 
 Norm repo specifics: desk `/api/*` accepts loopback `Host` / `Origin` only (blocks DNS rebinding
 and cross-site calls). Path segments from HTTP (`jobId`, artifact paths) are
