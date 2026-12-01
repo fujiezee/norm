@@ -30,7 +30,7 @@
 任务标成「已交付」后，要依次过下面几道闸门才算数。`norm check` / `norm job` 和 `norm init` 合并进 `.claude/settings.json`、`.cursor/hooks.json` 的收尾钩子都会把关，所以只要 Claude Code 或 Cursor 按 Norm 规则干活，闸门就生效。
 
 1. **安全检查。** 本次新增的行里不能有提交进去的密钥或高风险代码（`node .norm/hooks/security-gate.mjs`；查整个仓库用 `norm security --all`）。确认安全的行可以加 `security-scan: allow <理由>` 保留，每一处都会列出来给人确认。只有提交在集成分支上的改动才能关掉这道闸门。
-2. **测试。** `.norm/memory/verify.json` 里的命令要在当前提交上跑通。`norm check` 或 `node .norm/hooks/verify-gate.mjs` 会去跑并记下结果，收尾钩子只读结果。以集成分支上已提交的命令为准，任务分支改不弱。纯文档仓库要显式写 `{ "waiver": "docs-only" }`。
+2. **测试。** `.norm/memory/verify.json` 里的命令要在当前提交上跑通。`norm check` 或 `node .norm/hooks/verify-gate.mjs` 会去跑并记下结果，收尾钩子只读结果；`norm check` 每次都重新跑，不信任记下的结果。以集成分支上已提交的命令为准，任务分支改不弱。纯文档仓库要显式写 `{ "waiver": "docs-only" }`。
 3. **代码评审。** 数字员工按 Ponytail 方式写代码（最小的完整改动）。验收前对本次改动跑 `ponytail-review`，结果存为 Brief 里的 `review.md`。只有针对当前代码的 `Verdict: Ship.` 才放行；Must fix 退回成任务，最多 2 轮。`norm init` 会为 Claude Code、Cursor、Codex 装好 Ponytail skill。
 4. **PR 模式（可选开启）。** 把 `.norm/memory/pr.json` 设为 `{ "enabled": true, "base": "develop" }` 后，任务不再本地合并，而是走 GitHub PR：push → `gh pr create` → CI → 失败和 Request changes 退回给数字员工改（CI 最多 3 轮）→ 全绿后自动合并。PR 合并了才算「已交付」。需要先登录 `gh`。打开这个开关，就等于授权 push 本次任务的分支并合并它的 PR。
 

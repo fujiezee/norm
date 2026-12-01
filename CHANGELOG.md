@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fix: `norm check` does not trust a stored verify result
+
+- `norm check` and `node .norm/hooks/verify-gate.mjs` always run the `verify.json` commands again and never read `verify-gate.json`, so a pass written by hand (or by an agent) cannot get a job accepted there; stop hooks still read it as a quick nudge
+
 ### Fix: gate result caches no longer dirty the checkout
 
 - `norm init` / `update` add `.norm/specs/*/verify-gate.json` and `.norm/specs/*/pr-gate.json` to `.gitignore`, so a stored gate result no longer leaves untracked files or blocks `git worktree remove`

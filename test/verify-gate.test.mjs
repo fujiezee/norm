@@ -130,3 +130,21 @@ test("init ignores gate result caches once", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("verify gate: a forged pass fools only the hook, never norm check", () => {
+  const { dir, feature } = jobRepo({ commands: ["false"] });
+  try {
+    const head = git(dir, "rev-parse", "HEAD");
+    fs.writeFileSync(
+      path.join(feature, "verify-gate.json"),
+      JSON.stringify({ key: `${head}\nfalse`, result: "pass" }),
+    );
+    assert.equal(verifyStatus(feature, dir).result, "pass", "hooks read the stored result");
+    const r = spawnSync(process.execPath, [CLI, "check", dir, "--delivery", "--strict"], { encoding: "utf8" });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /verify failed: false exited 1/);
+    assert.equal(verifyStatus(feature, dir).result, "fail", "norm check overwrote the forged pass");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
