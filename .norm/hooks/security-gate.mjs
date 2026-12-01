@@ -9,7 +9,9 @@
  *   node .norm/hooks/security-gate.mjs --all   # every line in the repo
  *
  * A reviewed line passes with `security-scan: allow <reason>` on it or on the
- * line above. `.norm/memory/verify.json` `"security": false` turns the gate off.
+ * line above; the reason is required, and every such line is listed for a
+ * human. `"security": false` in `.norm/memory/verify.json` turns the gate off
+ * only when committed on the integration branch, so a job cannot waive itself.
  *
  * No dependencies: this file is copied into product repos by `norm init`.
  */
@@ -55,7 +57,7 @@ const CODE_RULES = {
   ".py": PY_RULES,
 };
 
-const ALLOW = /security-scan:\s*allow\b/;
+const ALLOW = /security-scan:\s*allow\s+(\S.*)/;
 
 function git(repoRoot, args) {
   return spawnSync("git", ["-C", repoRoot, "-c", "core.quotePath=false", ...args], {
@@ -64,9 +66,11 @@ function git(repoRoot, args) {
   });
 }
 
-function readJson(file) {
+/** verify.json as committed at `ref`: the job's own edits cannot switch the gate off. */
+function committedVerify(repoRoot, ref) {
+  const r = git(repoRoot, ["show", `${ref}:.norm/memory/verify.json`]);
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return r.status === 0 ? JSON.parse(r.stdout) : null;
   } catch {
     return null;
   }
@@ -106,12 +110,12 @@ export function parseAddedLines(diff) {
 }
 
 /** file → added line numbers (null = every line). null when not a git checkout. */
-function addedLines(repoRoot) {
+function addedLines(repoRoot, base) {
   const diff = git(repoRoot, [
     "diff", "-U0", "--no-color", "--no-ext-diff",
     // User config (diff.mnemonicPrefix, diff.noprefix) must not change the header shape.
     "--src-prefix=a/", "--dst-prefix=b/",
-    baseRef(repoRoot), "--",
+    base, "--",
   ]);
   if (diff.status !== 0) return null;
   const added = parseAddedLines(diff.stdout);
@@ -133,6 +137,7 @@ function allLines(repoRoot) {
 /** @param {Map<string, Set<number>|null>} files */
 export function scanFiles(repoRoot, files) {
   const findings = [];
+  const allowed = [];
   for (const [rel, only] of files) {
     if (rel === SELF) continue;
     let buf;
@@ -146,26 +151,37 @@ export function scanFiles(repoRoot, files) {
     const lines = buf.toString("utf8").split("\n");
     lines.forEach((text, i) => {
       if (only && !only.has(i + 1)) return;
-      if (ALLOW.test(text) || ALLOW.test(lines[i - 1] || "")) return;
+      const allow = ALLOW.exec(text) || ALLOW.exec(lines[i - 1] || "");
       for (const [rule, re] of rules) {
-        if (re.test(text)) findings.push({ file: rel, line: i + 1, rule });
+        if (!re.test(text)) continue;
+        const hit = { file: rel, line: i + 1, rule };
+        if (allow) allowed.push({ ...hit, reason: allow[1].trim() });
+        else findings.push(hit);
       }
     });
   }
-  return findings;
+  return { findings, allowed };
 }
 
 /**
- * @returns {{ result: "pass"|"fail"|"off"|"skip", findings: Array<{file: string, line: number, rule: string}> }}
+ * @returns {{ result: "pass"|"fail"|"off"|"skip", findings: Hit[], allowed: Array<Hit & {reason: string}> }}
+ * Hit = {file, line, rule}. allowed = hits kept by an allow comment; a human should look.
  * skip = not a git checkout, so there is no job diff to read.
  */
 export function securityStatus(repoRoot, { all = false } = {}) {
-  const verify = readJson(path.join(repoRoot, ".norm", "memory", "verify.json"));
-  if (verify?.security === false) return { result: "off", findings: [] };
-  const files = all ? allLines(repoRoot) : addedLines(repoRoot);
-  if (!files) return { result: "skip", findings: [] };
-  const findings = scanFiles(repoRoot, files);
-  return { result: findings.length ? "fail" : "pass", findings };
+  const base = baseRef(repoRoot);
+  if (committedVerify(repoRoot, base)?.security === false) {
+    return { result: "off", findings: [], allowed: [] };
+  }
+  const files = all ? allLines(repoRoot) : addedLines(repoRoot, base);
+  if (!files) return { result: "skip", findings: [], allowed: [] };
+  const { findings, allowed } = scanFiles(repoRoot, files);
+  return { result: findings.length ? "fail" : "pass", findings, allowed };
+}
+
+/** One line per allowed hit, for a human to confirm. */
+export function allowedLines(status) {
+  return (status.allowed || []).map((a) => `allowed (human check): ${a.file}:${a.line}  ${a.rule} — ${a.reason}`);
 }
 
 export function securityPasses(status) {
@@ -182,7 +198,7 @@ export function securityInstructions(status) {
     ...status.findings.map((f) => `  ${f.file}:${f.line}  ${f.rule}`),
     `1. Set delivery.json status to "open" and add each line as a "- [ ]" task in tasks.md.`,
     "2. Fix it: remove the secret (and rotate it), pass arguments as an array instead of a shell string, drop eval.",
-    "3. Only when the input is trusted or checked, keep the line and add `security-scan: allow <reason>` on it or the line above.",
+    "3. Only when the input is trusted or checked, keep the line and add `security-scan: allow <reason>` on it or the line above. The reason is required; every allowed line is listed for a human, so name it in the handoff.",
     "4. Run `node .norm/hooks/security-gate.mjs` until it prints clean, then review and stamp again.",
   ].join("\n");
 }
@@ -191,11 +207,12 @@ export function securityInstructions(status) {
 export function runSecurityCli(repoRoot, { all = false } = {}) {
   const status = securityStatus(repoRoot, { all });
   for (const f of status.findings) console.log(`${f.file}:${f.line}  ${f.rule}`);
+  for (const line of allowedLines(status)) console.log(line);
   console.log(
     {
       pass: "security: clean",
       fail: `security: ${status.findings.length} finding(s)`,
-      off: 'security: off (verify.json "security": false)',
+      off: 'security: off (verify.json "security": false on the integration branch)',
       skip: "security: not a git checkout, nothing to scan",
     }[status.result],
   );

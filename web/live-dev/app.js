@@ -7409,6 +7409,10 @@ function fillRunProgress(block, data) {
         : t(gate.result === "invalid" ? "verify.invalid" : "verify.missing");
     block.summary.textContent = `${block.summary.textContent} · ${line}`;
   }
+  const allowed = data?.securityAllowed?.length || 0;
+  if (block.summary && allowed) {
+    block.summary.textContent = `${block.summary.textContent} · ${t("verify.securityAllowed", { count: String(allowed) })}`;
+  }
   if (block.activity) {
     const act = data?.activity;
     const line =

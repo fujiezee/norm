@@ -41,6 +41,7 @@ export const ru = {
   "verify.reviewFix": "Код-ревью, раунд {round}: не пройдено",
   "verify.reviewStale": "Код изменён после ревью; нужно повторное ревью",
   "verify.security": "Проверка безопасности не пройдена: добавлено рискованных строк: {count}",
+  "verify.securityAllowed": "Исключений безопасности на проверку: {count}",
   "verify.reviewStuck": "Код-ревью не пройдено после {round} раундов; нужен человек",
   "verify.prNone": "PR ещё нет",
   "verify.prClosed": "PR закрыт без слияния",

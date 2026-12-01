@@ -41,6 +41,7 @@ export const zhTW = {
   "verify.reviewFix": "程式碼審查第 {round} 輪未通過",
   "verify.reviewStale": "審查後程式碼有變更，需要重新審查",
   "verify.security": "安全檢查未通過：新增 {count} 處風險程式碼",
+  "verify.securityAllowed": "{count} 處安全放行待人工確認",
   "verify.reviewStuck": "程式碼審查 {round} 輪仍未通過，需要人工處理",
   "verify.prNone": "還沒有開 PR",
   "verify.prClosed": "PR 已關閉但未合併",
