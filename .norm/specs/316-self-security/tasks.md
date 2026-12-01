@@ -4,9 +4,9 @@
 - [x] T2 Tests: foreign Host 403, foreign Origin 403, loopback Origin OK
 - [x] T3 Validate `jobId` before joining it into a path
 - [x] T4 Test: `jobId` with `..` / `/` rejected
-- [ ] T5 `scripts/security-scan.mjs`: secret patterns + shell-string / eval rules, with allowlist
-- [ ] T6 `npm run security` = npm audit (high) + scan; exits 0 on current tree
-- [ ] T7 Test: scan fails on planted secret and on planted shell-string spawn
+- [x] T5 `scripts/security-scan.mjs`: secret patterns + shell-string / eval rules, with allowlist
+- [x] T6 `npm run security` runs the scan; exits 0 on current tree (npm audit deferred, zero deps)
+- [x] T7 Test: scan fails on planted secret and on planted shell-string spawn
 - [ ] T8 CI: run `npm run security`, gitleaks, semgrep
 - [ ] T9 `testing.md`: security level + risk row; document verify-gate accepted risk
 - [ ] T10 Version 0.27.13 + CHANGELOG

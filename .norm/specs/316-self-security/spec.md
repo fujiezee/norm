@@ -8,9 +8,11 @@ the same gate to adopting repos.
 
 ## Scope
 
-- `npm run security`: `npm audit` (high+), a repo-local secret scan, and
-  repo-local static rules for our risk patterns (string-built shell commands,
-  `eval` / `new Function`). No new runtime or dev dependencies.
+- `npm run security`: a repo-local secret scan and static rules for our risk
+  patterns (string-built shell commands, `eval` / `new Function`). No new
+  runtime or dev dependencies. Dependency audit is deferred: the package has
+  zero dependencies and no lockfile, so `npm audit` has nothing to check; add
+  it with the first dependency.
 - CI runs `npm run security`; CI additionally runs gitleaks and semgrep.
 - Fix confirmed findings, one commit each:
   1. Live desk `/api/*` accepts cross-site and DNS-rebinding requests (no

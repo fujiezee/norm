@@ -1120,6 +1120,7 @@ function cmdHandoff(opts) {
     console.log('')
     for (const c of commands) {
       const child = spawn(c, {
+        // security-scan: allow commands come from the repo's own handoff.json (npm-scripts trust)
         shell: true,
         cwd: target,
         detached: true,
