@@ -1,5 +1,5 @@
 {
-  "feature": "320-artifact-origin",
-  "branch": "feat/artifact-origin",
-  "worktree": ".worktree/feat-artifact-origin"
+  "feature": "321-remove-desk",
+  "branch": "feat/remove-desk",
+  "worktree": ".worktree/feat-remove-desk"
 }

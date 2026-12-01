@@ -10,9 +10,8 @@ import {
   reviewPasses,
   reviewStatus,
 } from "../.norm/hooks/review-gate.mjs";
-import { buildBugTaskPool, buildTaskPoolFromModules } from "../bin/live-modules.mjs";
-import { reviewGateReopen, verifyNudgePrompt } from "../bin/live-verify-gate.mjs";
 import { reviewInstructions } from "../.norm/hooks/review-gate.mjs";
+import { verifyStatus } from "../.norm/hooks/verify-gate.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(ROOT, "bin", "norm.mjs");
@@ -39,10 +38,13 @@ function acceptedRepo() {
   fs.writeFileSync(path.join(feature, "delivery.json"), '{"status":"accepted"}\n');
   fs.writeFileSync(path.join(dir, ".norm", "active-job.json"), `{"feature":"${JOB}"}\n`);
   fs.writeFileSync(path.join(dir, "app.js"), "export const a = 1;\n");
+  fs.mkdirSync(path.join(dir, ".norm", "memory"), { recursive: true });
+  fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), '{"commands":["true"]}\n');
   git(dir, "init", "-q", "-b", "develop");
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "init");
   git(dir, "switch", "-qc", "feat/demo");
+  verifyStatus(feature, dir, { run: true });
   return { dir, feature, head: git(dir, "rev-parse", "HEAD") };
 }
 
@@ -93,7 +95,10 @@ test("reviewStatus: missing, fix, stuck, pass, stale, waived", () => {
     fs.rmSync(path.join(feature, "review.md"));
     fs.mkdirSync(path.join(dir, ".norm", "memory"), { recursive: true });
     fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), '{"waiver":"docs-only"}');
-    assert.ok(reviewPasses(reviewStatus(feature, dir)));
+    assert.equal(reviewStatus(feature, dir).result, "missing", "job branch cannot waive over develop's commands");
+    git(dir, "switch", "-q", "develop");
+    git(dir, "commit", "-qam", "docs-only repo");
+    assert.ok(reviewPasses(reviewStatus(feature, dir)), "waiver committed on develop counts");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -183,69 +188,9 @@ test("init installs Ponytail skills on every host and merges stop hooks", () => 
   }
 });
 
-test("task pools put the review task right before the accept stamp", () => {
-  const card = { goal: "Do it", acceptance: "Works", outOfScope: "", assumptions: "" };
-  const feature = buildTaskPoolFromModules([{ id: "m1", title: "M1", status: "confirmed", card }]);
-  const bug = buildBugTaskPool([{ id: "b1", title: "B1", status: "confirmed", kind: "bug", card }]);
-  for (const pool of [feature, bug]) {
-    const i = pool.tasks.findIndex((t) => /ponytail-review/.test(t.title));
-    assert.ok(i > 0, "review task present");
-    const review = pool.tasks[i];
-    const stamp = pool.tasks[i + 1];
-    assert.equal(review.role, "verify-l3");
-    assert.match(stamp.title, /stamp delivery\.json accepted/i);
-    assert.deepEqual(stamp.dependsOn, [review.id]);
-  }
-});
-
-test("review nudge prompt carries the gate instructions", () => {
-  const text = verifyNudgePrompt({
-    nudge: { result: "review", instructions: "run ponytail-review" },
-    worktreePath: "/w",
-    featureDir: "/w/.norm/specs/x",
-  });
-  assert.match(text, /run ponytail-review/);
-  assert.match(text, /\/w/);
-});
-
-test("desk reopen: failing review reopens, stuck stops nudging, pass keeps the stamp", () => {
-  const stamp = { status: "accepted", acceptedAt: "2026-10-26T00:00:00Z", preview: { url: "x" } };
-  assert.equal(reviewGateReopen(stamp, "/b", { result: "pass", round: 1, verdict: "Ship." }), null);
-  assert.equal(reviewGateReopen(stamp, "/b", { result: "waived", round: 0, verdict: "" }), null);
-
-  const fix = reviewGateReopen(stamp, "/b", { result: "fix", round: 1, verdict: "fix 1 first." });
-  assert.equal(fix.delivery.status, "open");
-  assert.equal(fix.delivery.acceptedAt, undefined);
-  assert.equal(fix.delivery.preview.url, "x");
-  assert.deepEqual(fix.gate, { result: "review", review: "fix", round: 1 });
-  assert.match(fix.nudge.instructions, /Round: 2/);
-  assert.equal(stamp.status, "accepted", "input not mutated");
-
-  const staleA = reviewGateReopen(stamp, "/b", { result: "stale", round: 1, verdict: "Ship.", commit: "aaaaaaa" });
-  const staleB = reviewGateReopen(stamp, "/b", { result: "stale", round: 1, verdict: "Ship.", commit: "bbbbbbb" });
-  assert.notEqual(staleA.nudge.fingerprint, staleB.nudge.fingerprint, "later revision still nudges");
-
-  const stuck = reviewGateReopen(stamp, "/b", { result: "stuck", round: 2, verdict: "fix 1 first." });
-  assert.equal(stuck.delivery.status, "open");
-  assert.equal(stuck.nudge, null);
-});
-
 test("a stale review after Ship starts a new round cycle", () => {
   assert.match(reviewInstructions("/b", { result: "stale", round: 2, verdict: "Ship." }), /Round: 1/);
   assert.match(reviewInstructions("/b", { result: "fix", round: 1, verdict: "fix 1" }), /Round: 2/);
-});
-
-test("stop hook finds FDE-dispatched jobs (active-job.json specDir)", () => {
-  const { dir } = acceptedRepo();
-  try {
-    fs.writeFileSync(
-      path.join(dir, ".norm", "active-job.json"),
-      JSON.stringify({ specDir: `.norm/specs/${JOB}`, source: "live-dispatch" }),
-    );
-    assert.equal(JSON.parse(runHook("claude", dir).stdout).decision, "block");
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
 });
 
 test("after merge the base branch holds other jobs' code: review stays current there", () => {

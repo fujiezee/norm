@@ -6,7 +6,6 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { parseAddedLines, securityStatus } from "../.norm/hooks/security-gate.mjs";
-import { securityGateReopen } from "../bin/live-verify-gate.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(ROOT, "bin", "norm.mjs");
@@ -165,19 +164,6 @@ test("a secret appended to the gate file is caught", () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("desk reopens an accepted stamp on a security hit", () => {
-  const stamp = { status: "accepted", acceptedAt: "t" };
-  assert.equal(securityGateReopen(stamp, { result: "pass", findings: [] }), null);
-  assert.equal(securityGateReopen(stamp, { result: "off", findings: [] }), null);
-  const findings = [{ file: "a.js", line: 3, rule: "eval" }];
-  const r = securityGateReopen(stamp, { result: "fail", findings });
-  assert.equal(r.delivery.status, "open");
-  assert.equal(r.delivery.acceptedAt, undefined);
-  assert.deepEqual(r.gate, { result: "security", findings });
-  assert.match(r.nudge.instructions, /a\.js:3 {2}eval/);
-  assert.equal(stamp.status, "accepted", "input not mutated");
 });
 
 test("parseAddedLines reads -U0 hunks and skips deleted files", () => {

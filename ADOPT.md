@@ -44,8 +44,7 @@ npx @fujiezee/norm init --here --ops
 npx @fujiezee/norm update --method    # rare; usually omit
 ```
 
-**Supported for day-to-day use:** **Cursor** and **Claude Code** (FDE desk
-dispatch also launches only Cursor Agent / Claude Code).
+**Supported for day-to-day use:** **Cursor** and **Claude Code**.
 
 `init` still installs optional adapters for Codex, GitHub Copilot, Windsurf /
 Devin, Cline, Continue, Gemini CLI, and Aider — see the file list below.

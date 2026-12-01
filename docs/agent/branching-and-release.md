@@ -71,7 +71,7 @@ review Ship → git push -u origin <branch>
   → stamp delivery.json accepted with "pr": { "url": "<PR url>" } → handoff
 ```
 
-`norm check` / `norm job`, the agent stop hooks and the FDE desk count a job
+`norm check` / `norm job` and the agent stop hooks count a job
 as accepted only when its PR is merged (`.norm/hooks/pr-gate.mjs`, via `gh`).
 After 3 failing CI rounds they stop pushing and leave it for a human. Without
 the file, or with `enabled: false`, the local merge below applies.
@@ -261,8 +261,7 @@ npx @fujiezee/norm update          # later refresh product-repo adapters — no 
 ```
 
 `norm` prints a one-line hint when a newer npm release exists (≤24h cache;
-`NORM_NO_UPDATE_CHECK=1` disables). Live desk `/api/health` exposes
-`update.outdated` / versions for a short UI notice.
+`NORM_NO_UPDATE_CHECK=1` disables).
 
 Details: [`ADOPT.md`](../../ADOPT.md). Chinese summary: [`README.zh-CN.md`](../../README.zh-CN.md).
 

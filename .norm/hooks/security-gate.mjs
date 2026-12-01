@@ -3,7 +3,7 @@
  * Security gate. An accepted stamp only counts when the lines the job added
  * carry no committed secret or risky code pattern. Old code the job did not
  * touch never blocks. Shared by `norm check` / stop hooks (via review-gate.mjs
- * jobGate) and the FDE desk.
+ * jobGate).
  *
  *   node .norm/hooks/security-gate.mjs         # lines this job added
  *   node .norm/hooks/security-gate.mjs --all   # every line in the repo
@@ -21,7 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Used when the job branch is not one of these; the diff starts at their merge base.
-const INTEGRATION_BRANCHES = ["develop", "main", "master"];
+export const INTEGRATION_BRANCHES = ["develop", "main", "master"];
 // The rule list below matches itself, so an unchanged copy of this file is
 // skipped; an edited copy is scanned like any file (no hiding place).
 const SELF_BYTES = fs.readFileSync(fileURLToPath(import.meta.url));
@@ -103,7 +103,7 @@ function committedVerify(repoRoot, ref) {
 }
 
 /** Where the job's changes start: merge base with the integration branch, or HEAD when on it. */
-function baseRef(repoRoot) {
+export function baseRef(repoRoot) {
   const head = git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim();
   if (INTEGRATION_BRANCHES.includes(head)) return "HEAD";
   for (const branch of INTEGRATION_BRANCHES) {

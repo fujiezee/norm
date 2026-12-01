@@ -26,12 +26,13 @@ For new behavior, fixes, refactors that change product behavior, or architecture
    `accepted`, commit, run `ponytail-review` on the job diff and write
    `review.md` in the Brief (`Round: N`, `Commit: <sha>`, full report). Only
    `Verdict: Ship.` passes; Must fix items become `tasks.md` items, at most 2
-   rounds, then stop for a human. `norm check`, the stop hooks and the desk
-   reopen any stamp without a passing, current review. Before that,
+   rounds, then stop for a human. `norm check` and the stop hooks reopen any
+   stamp without a passing, current review. Before that,
    `node .norm/hooks/security-gate.mjs` must be clean for the lines the job
    added (fix each hit, or keep a checked line with `security-scan: allow
-   <reason>` and name it in the handoff); the same gates reopen a stamp with a
-   hit.
+   <reason>` and name it in the handoff), and the `.norm/memory/verify.json`
+   commands must pass on the current commit (`node .norm/hooks/verify-gate.mjs`
+   runs them); the same gates reopen a stamp that fails either.
 3. If the ask is vague: restate precise goal / scope / acceptance and wait for
    confirm (or ≤3 blocking questions) before coding. Do not invent product
    decisions silently.
