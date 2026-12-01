@@ -84,7 +84,9 @@ An accepted stamp only counts when those commands pass on the current commit.
 stores the result in the Brief (`verify-gate.json`, keyed by commit and command
 list); stop hooks only read it, because hosts kill slow hooks. `norm check`
 never reads that file and always runs the commands again: the agent can write
-it, so the stop hook's read is a nudge and `norm check` is the verdict. Uncommitted
+it, so the stop hook's read is a nudge and `norm check` is the verdict.
+Outside a git checkout there is no commit to key a result by: `norm check`
+judges a fresh run, and stop hooks skip the gate. Uncommitted
 changes outside `.norm/` must be committed first. A failure, a missing or
 invalid contract, or no run on this commit keeps the job open. The commands
 committed on the integration branch win, so a job branch cannot weaken them;

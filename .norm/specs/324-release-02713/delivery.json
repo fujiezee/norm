@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T21:21:18Z",
+  "summary": "Released 0.27.13: develop pushed and promoted to main, tag v0.27.13, GitHub Release published, npm @fujiezee/norm latest 0.27.13 via Trusted Publishing.",
+  "verification": {
+    "commands": ["gh run watch (CI develop, CI main, Pages, Publish npm package)", "curl registry dist-tags", "npm view @fujiezee/norm@0.27.13 version"],
+    "result": "CI develop and main green (incl. gitleaks + semgrep); Pages deployed; first publish run ENEEDAUTH until Trusted Publisher was configured, rerun succeeded with provenance; npm latest 0.27.13."
+  }
+}
