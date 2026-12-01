@@ -450,6 +450,8 @@ test("live L3 smoke: desk shell + validate gate", async (t) => {
   assert.match(js, /\/api\/projects/);
   assert.match(liveBin, /\/api\/projects\/chat/);
   assert.match(liveBin, /NEED_PROJECT/);
+  assert.match(liveBin, /securityAllowed/);
+  assert.match(js, /verify\.securityAllowed/);
 
   const mjsRes = await fetch(`${live.base}/structured-html.mjs`);
   assert.equal(mjsRes.status, 200);

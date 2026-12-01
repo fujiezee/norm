@@ -5934,6 +5934,7 @@ function dispatchStatus(jobId) {
   let accepted = deliveryAccepted && !activelyRevising;
   let verifyGate = null;
   let verifyNudge = null;
+  let securityAllowed = [];
   const allTasksDone =
     Number(progress.total) > 0 && Number(progress.done) >= Number(progress.total);
   if (worktreeExists && dispatch.worktreePath) {
@@ -5977,10 +5978,12 @@ function dispatchStatus(jobId) {
     }
     // Machine verify passed → added lines must pass the security gate and the
     // Ponytail review, or the stamp reopens.
-    let reopen =
+    const security =
       accepted && verifyGate?.result === "pass" && featureDir
-        ? securityGateReopen(delivery, securityStatus(dispatch.worktreePath))
+        ? securityStatus(dispatch.worktreePath)
         : null;
+    securityAllowed = security?.allowed || [];
+    let reopen = security ? securityGateReopen(delivery, security) : null;
     reopen ||=
       accepted && verifyGate?.result === "pass" && featureDir
         ? reviewGateReopen(
@@ -6239,6 +6242,7 @@ function dispatchStatus(jobId) {
     },
     delivery,
     verifyGate,
+    securityAllowed,
     progress,
     workers,
     orchestration,

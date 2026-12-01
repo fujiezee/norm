@@ -30,7 +30,8 @@ For new behavior, fixes, refactors that change product behavior, or architecture
    reopen any stamp without a passing, current review. Before that,
    `node .norm/hooks/security-gate.mjs` must be clean for the lines the job
    added (fix each hit, or keep a checked line with `security-scan: allow
-   <reason>`); the same gates reopen a stamp with a hit.
+   <reason>` and name it in the handoff); the same gates reopen a stamp with a
+   hit.
 3. If the ask is vague: restate precise goal / scope / acceptance and wait for
    confirm (or ≤3 blocking questions) before coding. Do not invent product
    decisions silently.

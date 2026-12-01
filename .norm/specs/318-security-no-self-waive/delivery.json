@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T20:17:09Z",
+  "summary": "Security off switch counts only when committed on the integration branch; allow needs a reason; allowed hits listed in norm security, norm check and the desk; edited gate file is scanned.",
+  "verification": {
+    "commands": ["npm test", "npm run test:live", "npm run security"],
+    "result": "313 pass; L3 smoke pass; scan clean. New tests fail with the fixes removed. Review Round 2 Ship."
+  }
+}

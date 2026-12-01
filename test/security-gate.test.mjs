@@ -88,13 +88,45 @@ test("security gate ignores user diff prefix config", () => {
   }
 });
 
-test("security gate is off when verify.json says so", () => {
+test("only a committed off switch on the integration branch turns the gate off", () => {
   const dir = jobRepo();
+  const off = '{"commands":["true"],"security":false}\n';
   try {
     write(dir, "run.py", `${PY_SHELL}\n`);
-    assert.equal(securityStatus(dir).result, "fail");
-    write(dir, ".norm/memory/verify.json", '{"commands":["true"],"security":false}\n');
+    write(dir, ".norm/memory/verify.json", off);
+    assert.equal(securityStatus(dir).result, "fail", "uncommitted job edit cannot waive");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "job turns gate off");
+    assert.equal(securityStatus(dir).result, "fail", "committed on the job branch cannot waive");
+
+    git(dir, "switch", "-q", "develop");
+    write(dir, ".norm/memory/verify.json", off);
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "human turns gate off");
+    git(dir, "switch", "-qc", "feat/next");
+    write(dir, "run.py", `${PY_SHELL}\n`);
     assert.equal(securityStatus(dir).result, "off");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("allow needs a reason and is listed for a human", () => {
+  const dir = jobRepo();
+  try {
+    write(dir, "run.py", `# security-scan` + `: allow\n${PY_SHELL}\n`);
+    assert.equal(securityStatus(dir).result, "fail", "allow without a reason does not count");
+    write(dir, "run.py", `${ALLOW}\n${PY_SHELL}\n`);
+    const status = securityStatus(dir);
+    assert.equal(status.result, "pass");
+    assert.deepEqual(status.allowed, [
+      { file: "run.py", line: 2, rule: "shell=True", reason: "cmd is a constant" },
+    ]);
+    const r = spawnSync(process.execPath, [CLI, "security", dir], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /allowed \(human check\): run\.py:2 {2}shell=True — cmd is a constant/);
+    const check = spawnSync(process.execPath, [CLI, "check", dir, "--delivery"], { encoding: "utf8" });
+    assert.match(check.stdout, /warn allowed \(human check\): run\.py:2/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -116,6 +148,20 @@ test("norm check treats an accepted job with a risky added line as not accepted"
     const r = spawnSync(process.execPath, [CLI, "check", dir, "--delivery", "--strict"], { encoding: "utf8" });
     assert.equal(r.status, 1, r.stdout);
     assert.match(r.stdout, /security: 1 risky line\(s\) added \(app\.js:1 shell:\s*true\)/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a secret appended to the gate file is caught", () => {
+  const dir = jobRepo();
+  try {
+    write(dir, ".norm/hooks/security-gate.mjs", fs.readFileSync(HOOK, "utf8"));
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "install gate");
+    assert.equal(securityStatus(dir).result, "pass", "unchanged copy is skipped");
+    fs.appendFileSync(path.join(dir, ".norm/hooks/security-gate.mjs"), `// ${AWS}\n`);
+    assert.deepEqual(hits(securityStatus(dir)).filter((h) => h.includes("AWS")).length, 1);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

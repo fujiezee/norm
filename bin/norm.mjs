@@ -27,7 +27,7 @@ import {
   runSelfUpdate,
 } from './update-check.mjs'
 import { jobGate } from '../.norm/hooks/review-gate.mjs'
-import { runSecurityCli } from '../.norm/hooks/security-gate.mjs'
+import { allowedLines, runSecurityCli, securityStatus } from '../.norm/hooks/security-gate.mjs'
 import { migrateLegacyRepo } from './legacy-names.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -1015,6 +1015,7 @@ function cmdCheck(opts) {
   let delivery = { unfinished: false }
   if (del) {
     delivery = checkDelivery(target, { allJobs: opts.allJobs, policy })
+    for (const line of allowedLines(securityStatus(target))) console.log(`warn ${line}`)
   }
 
   let fail = false

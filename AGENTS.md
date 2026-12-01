@@ -48,7 +48,8 @@ commands, phase names, or CLI flags.
    FDE desk all reopen a stamp without a passing, current review.
    Before that, `node .norm/hooks/security-gate.mjs` must be clean for the
    lines the job added (fix each hit, or keep a checked line with
-   `security-scan: allow <reason>`); the same gates reopen a stamp with a hit.
+   `security-scan: allow <reason>` and name it in the handoff); the same gates
+   reopen a stamp with a hit.
 6. One handoff line; never claim done unless `delivery.json` is `accepted`
    and the review passed.
 
