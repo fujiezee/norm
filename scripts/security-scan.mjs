@@ -8,6 +8,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SECRET_RULES = [
   ["private key", /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/],
@@ -61,7 +62,7 @@ export function scan(root) {
   return findings;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
   const findings = scan(path.resolve(process.argv[2] || "."));
   for (const f of findings) console.log(`${f.file}:${f.line}  ${f.rule}`);
   console.log(

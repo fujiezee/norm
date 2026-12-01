@@ -11,3 +11,4 @@
 - [x] T9 `testing.md`: security level + risk row; document verify-gate accepted risk
 - [x] T10 CHANGELOG Unreleased (version bump left to the release job)
 - [ ] T11 Review (ponytail-review) Ship, stamp delivery, merge to `develop`
+- [x] R1 Review round 1 Must fix 1: scan main guard must use fileURLToPath (spaced paths exited 0 without scanning)
