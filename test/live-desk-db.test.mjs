@@ -214,3 +214,19 @@ test("legacy jobs import and round-trip through SQLite", () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("job dir rejects jobId that could leave jobs/", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "norm-desk-db-id-"));
+  try {
+    for (const bad of ["../x", "..", "a/b", "a\\b", "/etc", ".hidden"]) {
+      assert.throws(() => ensureJobDirMaterialized(root, bad), /invalid jobId/);
+    }
+    assert.equal(
+      ensureJobDirMaterialized(root, "001-job-ok"),
+      path.join(root, "jobs", "001-job-ok"),
+    );
+  } finally {
+    closeDeskDb(root);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

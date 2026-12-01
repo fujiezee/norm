@@ -497,6 +497,14 @@ export function saveJobFiles(liveRoot, jobId, files, updatedAt = null) {
   ).run(id, at, JSON.stringify(files || {}));
 }
 
+/** jobId arrives from HTTP; reject anything that could leave jobs/. */
+function jobDirPath(liveRoot, id) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || id.includes("..")) {
+    throw new Error(`invalid jobId: ${id}`);
+  }
+  return path.join(String(liveRoot || ""), "jobs", id);
+}
+
 /**
  * Snapshot a job directory into SQLite (and keep the directory).
  * @param {string} liveRoot
@@ -505,7 +513,7 @@ export function saveJobFiles(liveRoot, jobId, files, updatedAt = null) {
 export function syncJobDirToDb(liveRoot, jobId) {
   const id = String(jobId || "").trim();
   if (!id) return;
-  const dir = path.join(String(liveRoot || ""), "jobs", id);
+  const dir = jobDirPath(liveRoot, id);
   const files = readJobDirFiles(dir);
   if (!Object.keys(files).length) return;
   saveJobFiles(liveRoot, id, files);
@@ -540,7 +548,7 @@ export function loadJobFiles(liveRoot, jobId) {
  */
 export function ensureJobDirMaterialized(liveRoot, jobId) {
   const id = String(jobId || "").trim();
-  const dir = path.join(String(liveRoot || ""), "jobs", id);
+  const dir = jobDirPath(liveRoot, id);
   const jobJson = path.join(dir, "job.json");
   if (fs.existsSync(jobJson)) return dir;
   const files = loadJobFiles(liveRoot, id);
