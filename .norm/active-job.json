@@ -1,5 +1,5 @@
 {
-  "feature": "318-security-no-self-waive",
-  "branch": "feat/security-no-self-waive",
-  "worktree": ".worktree/feat-security-no-self-waive"
+  "feature": "319-security-rules",
+  "branch": "feat/security-rules",
+  "worktree": ".worktree/feat-security-rules"
 }
