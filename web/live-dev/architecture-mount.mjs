@@ -374,6 +374,7 @@ function enableStageNodeZoom(Archify) {
 
 function runViewerScript(code, scopedDocument, opts = {}) {
   if (!code) return null;
+  // security-scan: allow runs the viewer script Archify generated locally, not model text
   const runner = new Function(
     "document",
     "window",

@@ -190,6 +190,18 @@ async function startLive({ home, port, baseUrl }) {
   };
 }
 
+/** fetch() cannot set Host, so security cases use a raw request. */
+function rawGet(base, pathname, headers) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(`${base}${pathname}`, { headers }, (res) => {
+      res.resume();
+      res.on("end", () => resolve(res.statusCode));
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
 async function freePort() {
   const server = http.createServer();
   const port = await listen(server);
@@ -449,6 +461,24 @@ test("live L3 smoke: desk shell + validate gate", async (t) => {
 
   const health = await (await fetch(`${live.base}/api/health`)).json();
   assert.equal(health.ready, true);
+
+  assert.equal(await rawGet(live.base, "/api/config", { host: "evil.example" }), 403);
+  assert.equal(
+    await rawGet(live.base, "/api/config", { origin: "http://evil.example" }),
+    403,
+  );
+  assert.equal(await rawGet(live.base, "/api/config", { origin: "null" }), 403);
+  assert.equal(
+    await rawGet(live.base, "/api/config", { origin: `http://127.0.0.1:${port}` }),
+    200,
+  );
+  assert.equal(
+    await rawGet(live.base, "/api/config", {
+      host: "localhost:64074",
+      origin: "http://localhost:64074",
+    }),
+    200,
+  );
 
   const gh = await (await fetch(`${live.base}/api/github`)).json();
   assert.match(String(gh.url || ""), /github\.com\/fujiezee\/norm/);

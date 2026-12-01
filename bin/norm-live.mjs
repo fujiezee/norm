@@ -7822,6 +7822,27 @@ function openDeskInBrowser(url) {
   openExternalHttpUrl(target);
 }
 
+const LOOPBACK_HOSTNAMES = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/**
+ * Blocks DNS rebinding (foreign Host) and cross-site calls (foreign Origin).
+ * Any loopback port passes: Cursor IDE Browser proxies the desk on random ports.
+ * @param {import("node:http").IncomingMessage} req
+ */
+function isLoopbackRequest(req) {
+  const loopback = (hostPort) => {
+    try {
+      return LOOPBACK_HOSTNAMES.has(new URL(`http://${hostPort}`).hostname);
+    } catch {
+      return false;
+    }
+  };
+  const origin = req.headers.origin;
+  if (!loopback(req.headers.host || "")) return false;
+  if (origin === undefined) return true;
+  return origin.startsWith("http://") && loopback(origin.slice("http://".length));
+}
+
 function serve(port) {
   if (!fs.existsSync(WEB_ROOT)) {
     console.error("Missing web/live-dev");
@@ -7830,6 +7851,10 @@ function serve(port) {
   ensureLiveDirs();
   const server = http.createServer((req, res) => {
     if ((req.url || "").startsWith("/api/")) {
+      if (!isLoopbackRequest(req)) {
+        send(res, 403, { error: "forbidden origin" });
+        return;
+      }
       void handleApi(req, res);
       return;
     }

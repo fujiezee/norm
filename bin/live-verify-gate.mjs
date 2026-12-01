@@ -100,6 +100,7 @@ export function runVerifyCommands(repoRoot, commands, { timeoutSec } = {}) {
   for (const command of commands) {
     const r = spawnSync(command, {
       cwd: repoRoot,
+      // security-scan: allow commands come from the repo's own verify.json (npm-scripts trust)
       shell: true,
       encoding: "utf8",
       timeout,

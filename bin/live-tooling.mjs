@@ -272,6 +272,7 @@ function whichFromPath(cmd) {
   const name = String(cmd || "").trim();
   if (!/^[A-Za-z0-9._+-]+$/.test(name)) return null;
   try {
+    // security-scan: allow name is checked against /^[A-Za-z0-9._+-]+$/ above
     const r = spawnSync("bash", ["-lc", `command -v ${name}`], {
       encoding: "utf8",
       timeout: 5000,
