@@ -107,7 +107,12 @@ export function parseAddedLines(diff) {
 
 /** file → added line numbers (null = every line). null when not a git checkout. */
 function addedLines(repoRoot) {
-  const diff = git(repoRoot, ["diff", "-U0", "--no-color", "--no-ext-diff", baseRef(repoRoot), "--"]);
+  const diff = git(repoRoot, [
+    "diff", "-U0", "--no-color", "--no-ext-diff",
+    // User config (diff.mnemonicPrefix, diff.noprefix) must not change the header shape.
+    "--src-prefix=a/", "--dst-prefix=b/",
+    baseRef(repoRoot), "--",
+  ]);
   if (diff.status !== 0) return null;
   const added = parseAddedLines(diff.stdout);
   for (const name of untracked(repoRoot)) added.set(name, null);

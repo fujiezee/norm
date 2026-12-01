@@ -72,6 +72,22 @@ test("security gate flags only lines the job added", () => {
   }
 });
 
+test("security gate ignores user diff prefix config", () => {
+  const dir = jobRepo();
+  try {
+    write(dir, "a b/app.py", `${PY_SHELL}\n`);
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "job");
+    for (const [key, value] of [["diff.mnemonicPrefix", "true"], ["diff.noprefix", "true"]]) {
+      git(dir, "config", key, value);
+      assert.deepEqual(hits(securityStatus(dir)), ["a b/app.py:1:shell=True"], key);
+      git(dir, "config", "--unset", key);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("security gate is off when verify.json says so", () => {
   const dir = jobRepo();
   try {
