@@ -27,6 +27,7 @@ import {
   runSelfUpdate,
 } from './update-check.mjs'
 import { jobGate } from '../.norm/hooks/review-gate.mjs'
+import { allowedLines, runSecurityCli, securityStatus } from '../.norm/hooks/security-gate.mjs'
 import { migrateLegacyRepo } from './legacy-names.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -45,11 +46,8 @@ Update:   npx @fujiezee/norm update          # product-repo adapters
 Then talk to the agent in plain language.
 
 Also:
-  norm live [--port N]              Open Norm FDE (isolated ~/.norm/live)
-  norm live config --provider deepseek --api-key …
-  norm live config --base-url … --api-key … --model …
-  norm live repo add [path]         Remember a product repo for dispatch (default: cwd)
   norm handoff [--run]   Restart services on develop after worktree remove
+  norm security [--all]  Scan lines this job added (--all: whole repo) for secrets and risky code
   norm status | check | policy | version | self-update | upgrade | help
 
 Init options: --all | --method | --ops | --force | --branch <n> | --here
@@ -71,28 +69,8 @@ function parseArgs(argv) {
     policyMode: null,
     run: false,
     modeExplicit: false,
-    port: null,
-    liveConfig: false,
-    liveRepoAdd: false,
-    baseUrl: null,
-    apiKey: null,
-    model: null,
-    provider: null,
-    repoPath: null,
   }
   const rest = args.slice(1)
-  // norm live config …  |  norm live repo add …
-  if (out.cmd === 'live' && rest[0] === 'config') {
-    out.liveConfig = true
-    rest.shift()
-  } else if (out.cmd === 'live' && rest[0] === 'repo' && rest[1] === 'add') {
-    out.liveRepoAdd = true
-    rest.shift()
-    rest.shift()
-    if (rest[0] && !rest[0].startsWith('-')) {
-      out.repoPath = rest.shift()
-    }
-  }
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i]
     if (a === '--all') {
@@ -112,22 +90,7 @@ function parseArgs(argv) {
     else if (a === '--all-jobs') out.allJobs = true
     else if (a === '--strict' || a === '--gate') out.strict = true
     else if (a === '--run') out.run = true
-    else if (a === '--port') {
-      out.port = rest[++i]
-      if (!out.port) throw new Error('--port requires a value')
-    } else if (a === '--provider') {
-      out.provider = rest[++i]
-      if (out.provider == null) throw new Error('--provider requires a value')
-    } else if (a === '--base-url') {
-      out.baseUrl = rest[++i]
-      if (out.baseUrl == null) throw new Error('--base-url requires a value')
-    } else if (a === '--api-key') {
-      out.apiKey = rest[++i]
-      if (out.apiKey == null) throw new Error('--api-key requires a value')
-    } else if (a === '--model') {
-      out.model = rest[++i]
-      if (out.model == null) throw new Error('--model requires a value')
-    } else if (a === '--branch') {
+    else if (a === '--branch') {
       out.branch = rest[++i]
       if (!out.branch) throw new Error('--branch requires a value')
     } else if (POLICY_MODES.has(a) && out.cmd === 'policy') {
@@ -136,9 +99,7 @@ function parseArgs(argv) {
       throw new Error(`Unknown flag: ${a}`)
     } else if (out.cmd === 'policy' && POLICY_MODES.has(a)) {
       out.policyMode = a
-    } else if (out.liveRepoAdd && out.repoPath == null) {
-      out.repoPath = a
-    } else if (!out.liveConfig && !out.liveRepoAdd) {
+    } else {
       out.dir = a
     }
   }
@@ -364,7 +325,7 @@ function installReviewHooks(target) {
   })
 }
 
-const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/pr-gate.mjs']
+const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/pr-gate.mjs', '.norm/hooks/security-gate.mjs', '.norm/hooks/verify-gate.mjs']
 
 /**
  * Hook files that a request worktree would miss: not in git yet, or changed
@@ -609,18 +570,26 @@ This project uses **Norm**: coding agents are digital employees.
 `
 }
 
+// Gate result caches live in the Brief but are per-machine, never committed.
+const GITIGNORE_LINES = [
+  ['.worktree/', '# Norm: mandatory request worktrees (do not commit)'],
+  ['.norm/specs/*/verify-gate.json', '# Norm: gate result caches'],
+  ['.norm/specs/*/pr-gate.json', null],
+]
+
 function ensureWorktreeGitignore(target) {
   const gi = join(target, '.gitignore')
-  const line = '.worktree/'
   let text = existsSync(gi) ? readFileSync(gi, 'utf8') : ''
-  if (text.split(/\r?\n/).some((l) => l.trim() === line)) {
-    console.log('  .gitignore already ignores .worktree/')
+  const have = new Set(text.split(/\r?\n/).map((l) => l.trim()))
+  const missing = GITIGNORE_LINES.filter(([line]) => !have.has(line))
+  if (!missing.length) {
+    console.log('  .gitignore already has the Norm lines')
     return
   }
   if (text.length && !text.endsWith('\n')) text += '\n'
-  text += `# Norm: mandatory request worktrees (do not commit)\n${line}\n`
+  for (const [line, comment] of missing) text += `${comment ? `${comment}\n` : ''}${line}\n`
   writeFileSync(gi, text, 'utf8')
-  console.log('  .gitignore ← .worktree/')
+  console.log(`  .gitignore ← ${missing.map(([line]) => line).join(', ')}`)
 }
 
 function installOps(target, opts) {
@@ -857,10 +826,11 @@ function listFeatures(target) {
 
 // The review / PR gate applies to the active job only, so jobs accepted
 // before the gate existed keep their stamp in --all-jobs listings.
-function withReviewGate(target, feature) {
+// run: `norm check` runs the verify commands; `norm job` only reads the stored result.
+function withReviewGate(target, feature, { run = false } = {}) {
   if (!feature || feature.verdict !== 'accepted') return feature
   const branch = String(readJson(activeJobPath(target), null)?.branch || '')
-  const gate = jobGate(join(target, '.norm', 'specs', feature.name), target, { branch })
+  const gate = jobGate(join(target, '.norm', 'specs', feature.name), target, { branch, run })
   if (gate.ok) return feature
   return { ...feature, verdict: 'unaccepted', blockers: [gate.reason] }
 }
@@ -898,6 +868,8 @@ function checkWorkplace(target) {
     ['.claude/skills/ponytail/SKILL.md', 'method'],
     ['.claude/skills/ponytail-review/SKILL.md', 'method'],
     ['.norm/hooks/review-gate.mjs', 'method'],
+    ['.norm/hooks/security-gate.mjs', 'method'],
+    ['.norm/hooks/verify-gate.mjs', 'method'],
     ['.agents/skills/norm-do/SKILL.md', 'method'],
     ['CLAUDE.md', 'method'],
     ['GEMINI.md', 'method'],
@@ -925,7 +897,7 @@ function checkDelivery(target, { allJobs, policy }) {
   const listed = listFeatures(target)
   const activeName = resolveActiveJobName(target, listed)
   const features = listed.map((f) =>
-    f.name === activeName ? withReviewGate(target, f) : f,
+    f.name === activeName ? withReviewGate(target, f, { run: true }) : f,
   )
   const active = features.find((f) => f.name === activeName) || null
 
@@ -1012,6 +984,7 @@ function cmdCheck(opts) {
   let delivery = { unfinished: false }
   if (del) {
     delivery = checkDelivery(target, { allJobs: opts.allJobs, policy })
+    for (const line of allowedLines(securityStatus(target))) console.log(`warn ${line}`)
   }
 
   let fail = false
@@ -1091,6 +1064,11 @@ Not a git merge lock.
 `)
 }
 
+function cmdSecurity(opts) {
+  // `--all` reuses the init flag parser, which records it as mode 'all'.
+  process.exitCode = runSecurityCli(resolve(opts.dir), { all: opts.modeExplicit && opts.mode === 'all' })
+}
+
 function cmdHandoff(opts) {
   const target = resolve(opts.dir)
   const cfg = readJson(join(target, '.norm', 'handoff.json'), defaultHandoff())
@@ -1120,6 +1098,7 @@ function cmdHandoff(opts) {
     console.log('')
     for (const c of commands) {
       const child = spawn(c, {
+        // security-scan: allow commands come from the repo's own handoff.json (npm-scripts trust)
         shell: true,
         cwd: target,
         detached: true,
@@ -1132,34 +1111,6 @@ function cmdHandoff(opts) {
   } else if (commands.length) {
     console.log('\nTip: norm handoff --run   # start the commands above in the background')
   }
-}
-
-function cmdLive(opts) {
-  const script = join(PKG_ROOT, 'bin', 'norm-live.mjs')
-  if (!existsSync(script)) {
-    throw new Error('norm-live.mjs missing from package')
-  }
-  // Isolated desk: do NOT pass the user's cwd as a project root for serve/config.
-  const args = [script]
-  if (opts.liveRepoAdd) {
-    args.push('repo', 'add')
-    const target = opts.repoPath || resolve(opts.dir || '.')
-    args.push(target)
-  } else if (opts.liveConfig) {
-    args.push('config')
-    if (opts.provider) args.push('--provider', opts.provider)
-    if (opts.baseUrl) args.push('--base-url', opts.baseUrl)
-    if (opts.apiKey) args.push('--api-key', opts.apiKey)
-    if (opts.model) args.push('--model', opts.model)
-  } else if (opts.port) {
-    args.push('--port', String(opts.port))
-  }
-  void maybePrintUpdateHint()
-  const child = spawn(process.execPath, args, {
-    stdio: 'inherit',
-    cwd: opts.liveRepoAdd ? resolve(opts.dir || '.') : PKG_ROOT,
-  })
-  child.on('exit', (code) => process.exit(code ?? 0))
 }
 
 async function cmdVersion() {
@@ -1200,11 +1151,16 @@ function main() {
         runSelfUpdate()
         break
       case 'live':
-        cmdLive(opts)
+        // The web desk was removed; its data in ~/.norm/live is left untouched.
+        console.error('norm live was removed: talk to Norm inside Claude Code, Cursor or another editor.')
+        process.exitCode = 1
         break
       case 'check':
         void maybePrintUpdateHint()
         cmdCheck(opts)
+        break
+      case 'security':
+        cmdSecurity(opts)
         break
       case 'handoff':
         cmdHandoff(opts)

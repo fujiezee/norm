@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { MAX_CI_ROUNDS, parsePrState, prInstructions, readPrConfig } from "../.norm/hooks/pr-gate.mjs";
-import { prGateReopen } from "../bin/live-verify-gate.mjs";
+import { verifyStatus } from "../.norm/hooks/verify-gate.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(ROOT, "bin", "norm.mjs");
@@ -73,23 +73,6 @@ test("prInstructions names the next step", () => {
   assert.match(at("ready"), /"pr": \{ "url"/);
 });
 
-test("desk PR reopen: merged keeps, pending/stuck reopen quietly, fail nudges", () => {
-  const stamp = { status: "accepted", acceptedAt: "x" };
-  const s = (result, extra = {}) => ({ result, url: URL, failing: [], round: 0, ...extra });
-  assert.equal(prGateReopen(stamp, "/b", s("merged")), null);
-  for (const quiet of ["pending", "stuck"]) {
-    const r = prGateReopen(stamp, "/b", s(quiet));
-    assert.equal(r.delivery.status, "open");
-    assert.equal(r.nudge, null, quiet);
-  }
-  const fail = prGateReopen(stamp, "/b", s("fail", { failing: ["test"], round: 1 }), { base: "develop", branch: BRANCH });
-  assert.deepEqual(fail.gate, { result: "pr", pr: "fail", round: 1, url: URL });
-  assert.equal(fail.delivery.gate.pr, "fail");
-  assert.match(fail.nudge.instructions, /log-failed/);
-  const fail2 = prGateReopen(stamp, "/b", s("fail", { failing: ["test"], round: 2 }));
-  assert.notEqual(fail.nudge.fingerprint, fail2.nudge.fingerprint);
-});
-
 /** Accepted job + passing review + PR mode, with a fake `gh` on PATH. */
 function prRepo(prJson) {
   const dir = fs.mkdtempSync(path.join(tmpdir(), "norm-pr-"));
@@ -104,10 +87,12 @@ function prRepo(prJson) {
   fs.writeFileSync(path.join(feature, "delivery.json"), '{"status":"accepted"}');
   fs.writeFileSync(path.join(dir, ".norm", "active-job.json"), JSON.stringify({ feature: JOB, branch: BRANCH }));
   fs.writeFileSync(path.join(dir, "app.js"), "1\n");
+  fs.writeFileSync(path.join(dir, ".norm", "memory", "verify.json"), '{"commands":["true"]}');
   g("init", "-q", "-b", "develop");
   g("add", "-A");
   g("commit", "-qm", "init");
   const head = g("rev-parse", "HEAD").stdout.trim();
+  verifyStatus(feature, dir, { run: true });
   fs.writeFileSync(path.join(feature, "review.md"), `Round: 1\nCommit: ${head}\nVerdict: Ship.\n`);
   const bin = path.join(dir, ".fakebin");
   fs.mkdirSync(bin);

@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T20:00:10Z",
+  "summary": "Desk /api/* rejects non-loopback Host/Origin; jobId path validation; npm run security (secrets + risky patterns) in npm test and CI with semgrep and gitleaks; SEC level in testing.md.",
+  "verification": {
+    "commands": ["npm test", "npm run test:live", "npm run security", "pipx run semgrep scan --config p/javascript --config p/nodejs --metrics off --error bin web scripts"],
+    "result": "306 pass; L3 smoke pass (includes 403 for foreign Host/Origin); scan clean; semgrep exit 0. Each fix's test fails with the fix removed. gitleaks not run locally (binary download not permitted); runs in CI. Review Round 2 Ship."
+  }
+}

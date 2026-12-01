@@ -2,20 +2,49 @@
 
 ## Unreleased
 
+## 0.27.13 — 2026-12-02
+
+### Breaking: Norm FDE web desk removed
+
+- `norm live` and the web desk at http://127.0.0.1:8787 are gone, along with its chat, dispatch, multi-worker orchestration, desk deploy (Cloudflare / Alibaba Cloud / AWS), deliverables page and architecture diagrams. Norm runs inside Claude Code, Cursor and the other editors `norm init` supports. `norm live` now says so and exits 1; data under `~/.norm/live` is left untouched
+- README, intro site, AGENTS.md, rules and the `norm-do` skill no longer describe the desk; the logo reads "Norm" (`docs/assets/norm-fde.svg` → `docs/assets/norm.svg`)
+
+### Breaking: tests must pass before a job counts as accepted
+
+- The commands in `.norm/memory/verify.json`, which only the desk used to run, are now a gate in `norm check` and the stop hooks (`.norm/hooks/verify-gate.mjs`). An accepted job needs them to pass on the current commit
+- `norm check` and `node .norm/hooks/verify-gate.mjs` always run them and never trust a stored result; stop hooks read the stored result as a quick nudge
+- The commands committed on the integration branch win, so a job cannot weaken them. Repos whose `verify.json` still holds the default `npm test` but have no such script should commit their real test command (or `{ "waiver": "docs-only" }`) on `develop`
+- `norm init` / `update` add the gate result caches (`verify-gate.json`, `pr-gate.json`) to `.gitignore`
+
+### Feat: security gate for every Norm repo
+
+- New `.norm/hooks/security-gate.mjs`, installed by `norm init` / `update`: an accepted stamp only counts when the lines the job added carry no committed secret or risky code. `norm check` and the stop hooks reopen a stamp with a hit
+- Only added lines count (merge base with `develop` / `main` / `master`, plus uncommitted and untracked files), so existing code never blocks a delivery
+- Secrets (any file): AWS, GitHub, LLM, Slack, Stripe live and Google API keys, JWTs, passwords inside connection URLs (placeholders such as `password` or `${PW}` are ignored), hardcoded `password` / `secret` / `api_key` / token values, every private key header including PGP, and committed `.env` / `.env*.local` files
+- JS/TS: shell strings, `exec`, `eval`, `new Function`, HTML built into `innerHTML` / `outerHTML`, `insertAdjacentHTML`, `document.write`, `dangerouslySetInnerHTML`, SQL built from strings, TLS verification turned off
+- Python: `shell=True`, `os.system`, `eval` / `exec`, `pickle` / `marshal` / `dill` loads, `yaml.load` without `SafeLoader`, SQL built from strings, `verify=False`
+- Keep a checked line with `security-scan: allow <reason>` on it or the line above; the reason is required and every allowed line is listed in `norm security` and `norm check`
+- `"security": false` in `.norm/memory/verify.json` turns the gate off only when committed on the integration branch, so a job cannot waive its own gate
+- `norm security` scans the job's added lines, `norm security --all` the whole repo
+
+### Feat: security checks for Norm itself
+
+- `npm run security` runs the gate over the whole repo; CI runs it plus semgrep (`p/javascript`, `p/nodejs`) and gitleaks over full history
+- `.norm/memory/testing.md` adds the SEC level and a risk row for process spawning, input-built paths, HTTP routes and credentials
+
 ### Fix: GitHub Pages deploy finds its artifact
 
 - The Pages workflow and the adopter template `deploy-github-pages.yml` now upload in a `build` job and deploy in a separate `deploy` job, like GitHub's starter workflow; deploying in the upload job intermittently failed with "No artifacts named github-pages"
 
 ### Feat: intro site redesign
 
-- The intro site now covers what Norm does today: delivery flow with the review gate, editor-side capabilities (Ponytail review, optional PR mode), Norm FDE with a desk sketch, the three digital-employee roles, deploy targets, and install / update commands
+- The intro site covers what Norm does today: delivery flow, editor-side capabilities, the gates before "done" (security, tests, review, optional PR mode), and install / update commands
 - Sticky section nav; layout tested at 375px and 1280px
-- The site no longer shows the former name
-- The site is now in English
+- The site no longer shows the former name and is in English
 
 ### Chore: repository is `fujiezee/norm`
 
-- The GitHub repository moved from `Duaer/duaer-spec` to `fujiezee/norm` (old links redirect); package metadata, docs, desk links and the GitHub stars check point at the new repo
+- The GitHub repository moved from `Duaer/duaer-spec` to `fujiezee/norm` (old links redirect); package metadata and docs point at the new repo
 - The intro site is now https://fujiezee.github.io/norm/
 
 ## 0.27.12 — 2026-11-24

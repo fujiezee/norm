@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T20:34:09Z",
+  "summary": "Deliverable pages served from a second OS-assigned loopback port; :8787 redirects there; desk API refuses that origin.",
+  "verification": {
+    "commands": ["npm test", "npm run test:live", "npm run security", "Playwright + Chrome for Testing: deliverable with module script, own fetch and POST to desk API"],
+    "result": "314 pass; L3 smoke pass (fails without the change); scan clean; in Chrome module + fetch load on the deliverable origin and the POST to the desk is refused. Review Round 1 Ship."
+  }
+}

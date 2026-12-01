@@ -9,14 +9,15 @@ documents a change.
 
 | Level | What | Typical commands (this repo) | Default owner |
 |---|---|---|---|
-| **L0** | Lint / typecheck / static | `node --check bin/norm-live.mjs` `node --check web/live-dev/app.js` | After every implementation pass |
+| **L0** | Lint / typecheck / static | `node --check bin/norm.mjs` `node --check .norm/hooks/*.mjs` | After every implementation pass |
 | **L1** | Unit tests for changed modules | `npm test` when unit files exist under `test/` | Default for code changes |
 | **L2** | Integration / product acceptance at changed boundaries | project acceptance or integration suite | When boundaries or core paths change |
-| **L3** | Automated E2E / protocol smoke for user-visible paths | **`npm run test:live`** (live desk shell + `/api/validate` gate; mock LLM, no paid API) | When live desk UI / protocol UX changes |
+| **L3** | Automated E2E / protocol smoke for user-visible paths | project E2E suite (this repo has no UI; the intro site is checked in a real browser at 375px and 1280px) | When user-visible paths change |
 | **L4** | Manual account / device path when automation cannot cover auth or real data | documented steps in the Brief | When UI/auth and no automated substitute |
+| **SEC** | Secret scan (API keys, tokens, JWTs, private keys, URL passwords, hardcoded secrets, committed `.env`) + risky code (JS/TS and Python: shell strings, eval, HTML sinks, SQL from strings, unsafe deserialization, TLS off) on the lines the job added | **`node .norm/hooks/security-gate.mjs`** (whole repo: `--all`; this repo: `npm run security`, and CI also runs semgrep and gitleaks) | Every code change (seconds); enforced by the accept gates |
 
 IDE Browser / MCP exploration is **optional discovery**. It does **not** replace
-L3 when `npm run test:live` covers the touched path.
+L3 when an automated suite covers the touched path.
 
 ## Risk table (what to run)
 
@@ -25,34 +26,12 @@ L3 when `npm run test:live` covers the touched path.
 | Docs / comments only | None (note in Brief) |
 | Internal code, same behavior | L0 + L1 for affected packages |
 | API / data / core path | L0 + L1 + L2 (or documented equivalent) |
-| User-visible or protocol-visible UI/UX (live desk) | L0 + **`npm run test:live` (L3)** + update E2E catalog |
+| User-visible or protocol-visible UI/UX | L0 + L3 + update E2E catalog |
 | Auth / payments / irreversible ops | Above + L4 if L3 cannot cover |
+| Spawns processes, builds file paths from input, adds or changes an HTTP route, or handles credentials | Above + SEC + `security-review` of the diff; new trust boundary gets a test |
 
 Prefer **targeted subsets** over full monorepo suites. Do not skip a required
 level without an explicit waiver in the feature docs (`tasks.md` or Spec).
-
-## Live desk L3 (`npm run test:live`)
-
-Covers without a paid LLM:
-
-1. Desk shell HTML/CSS/JS markers (three columns, structured confirm fields,
-   `validationAllowsSend`, modular module-tab / kickoff markers when present)
-2. Local validate failures (empty / too-short card)
-3. `/api/validate` pass and `/api/validate/fix` via an in-process mock
-   OpenAI-compatible server
-
-Also run `npm test` (includes revise-reliability contract tests: Brief
-snapshot/rollback helpers + source markers for `PREEMPT_FAILED` / longer
-client timeout; modular / task-pool / chat-markdown / terminal-lane unit
-coverage when those modules change).
-
-Does **not** cover: real model quality, live Terminal CLI launch against a
-real Cursor/Claude session, or full multi-worker Terminal orchestration.
-Those stay manual E2E catalog rows (E2E-055, E2E-136, E2E-139) or future suites.
-
-Modular desk behavior (per-module confirm, late kickoff, README-on-delivery,
-chat Markdown, parallel lanes, deliverables page): see E2E-135…E2E-141 and
-[`docs/agent/live-desk.md`](../../docs/agent/live-desk.md).
 
 ## Opt-in (still need an explicit ask or Spec note)
 
@@ -92,22 +71,52 @@ local **`develop`**:
 A waiver must state: which level, why it cannot run now, and the follow-up.
 “Too slow” alone is not enough if a subset command exists.
 
-## Machine accept gate (live desk)
+## Verify gate (`verify.json`)
 
-Product repos that ship through Norm FDE keep a short contract at
-`.norm/memory/verify.json`:
+Every repo keeps a short contract at `.norm/memory/verify.json`:
 
 ```json
 { "commands": ["npm test"], "timeoutSec": 600 }
 ```
 
-When tasks are complete, or an employee writes `delivery.json` `accepted`, the
-desk runs those commands in the worktree. A non-zero exit, or a missing /
-invalid file, sets status back to `open` and stores the command, exit code, and
-output tail on `delivery.verification`. Docs-only work with no commands uses
-`{ "waiver": "docs-only" }`. The first command list is frozen for that dispatch
-so a later waiver cannot replace it. `npx @fujiezee/norm update` does not overwrite
-an existing `verify.json`.
+An accepted stamp only counts when those commands pass on the current commit.
+`norm check` or `node .norm/hooks/verify-gate.mjs` runs them in the checkout and
+stores the result in the Brief (`verify-gate.json`, keyed by commit and command
+list); stop hooks only read it, because hosts kill slow hooks. `norm check`
+never reads that file and always runs the commands again: the agent can write
+it, so the stop hook's read is a nudge and `norm check` is the verdict. Uncommitted
+changes outside `.norm/` must be committed first. A failure, a missing or
+invalid contract, or no run on this commit keeps the job open. The commands
+committed on the integration branch win, so a job branch cannot weaken them;
+the job's own file counts only when the integration branch has none. Docs-only
+repos use `{ "waiver": "docs-only" }`. `npx @fujiezee/norm update` does not
+overwrite an existing `verify.json`.
+
+## Security (SEC)
+
+`node .norm/hooks/security-gate.mjs` must print clean before the accept
+stamp. It reads only lines the job added (from the merge base with
+`develop` / `main` / `master`, plus uncommitted and untracked files), so old
+code never blocks. `norm check` and the stop hooks reopen a stamp with a
+hit. A reviewed, trusted line carries a
+`security-scan: allow <reason>` comment on it or the line above (semgrep in
+this repo: `nosemgrep: <rule> -- <reason>`). The reason is required, and every
+allowed line is listed for a human (`norm security`, `norm check`).
+`"security": false` in `.norm/memory/verify.json` turns the gate off only when
+committed on the integration branch; a job branch cannot waive its own gate.
+
+Accepted risk: the verify gate and `norm handoff --run` run commands from the
+repo's own `.norm/memory/verify.json` / `.norm/handoff.json` through a shell.
+That is the same trust as npm scripts: whoever can edit the repo can run code.
+
+Accepted risk: the agent runs as the same OS user, so any file it can write
+(`verify-gate.json`, `review.md`, `delivery.json`) can be forged; signing
+would not help, because it can read the key. What it cannot fake: `norm check`
+re-running the verify commands, CI on a pushed branch (PR mode), and a human
+reading `review.md`.
+
+Dependency audit (`npm audit --audit-level=high`) joins SEC when the package
+gains its first dependency; today it has none and no lockfile.
 
 ## Adopter profiles
 

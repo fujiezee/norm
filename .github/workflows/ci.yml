@@ -7,14 +7,32 @@ on:
     branches: [develop, main]
 
 jobs:
-  live-smoke:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Live desk L3 smoke
-        run: npm run test:live
+      - name: Unit and gate tests
+        run: npm test
         env:
           NORM_NO_UPDATE_CHECK: "1"
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Repo security scan
+        run: npm run security
+      - name: Semgrep
+        run: pipx run semgrep scan --config p/javascript --config p/nodejs --metrics off --error bin .norm/hooks
+      - name: Gitleaks (full history)
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --redact -v .

@@ -2,3 +2,5 @@
 node_modules/
 *.tgz
 .worktree/
+.norm/specs/*/verify-gate.json
+.norm/specs/*/pr-gate.json

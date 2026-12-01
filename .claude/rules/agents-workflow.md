@@ -45,8 +45,6 @@ cd .worktree/feat-login
 - Merge into **`develop`** when done (hotfix: **`main`**, then back-merge **`develop`**)
 - **Handoff (mandatory):** stop worktree-bound processes → remove `.worktree/<id>` →
   restart from primary checkout on `develop` (`norm handoff [--run]`, `.norm/handoff.json`)
-- **FDE desk:** never start or restart it on handoff. Start it only when the
-  user asks, and only on `http://127.0.0.1:8787`
 - Push only when the user explicitly asks (a deploy/hosting ask authorizes
   the `gh` + push needed for that publish — see `docs/agent/deploy-github.md`).
   PR mode (`.norm/memory/pr.json` `enabled: true`) authorizes pushing the request branch and opening / merging its PR — see `docs/agent/branching-and-release.md` § PR mode

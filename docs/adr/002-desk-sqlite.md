@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Superseded (2026-12-02): the FDE desk was removed. Existing `~/.norm/live`
+data is left in place and no longer read.
 
 ## Context
 

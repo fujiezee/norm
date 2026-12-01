@@ -1,0 +1,6 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T20:57:34Z",
+  "summary": "init/update and this repo ignore verify-gate.json and pr-gate.json gate caches.",
+  "verification": { "commands": ["npm test", "norm check"], "result": "40 pass; new test fails without the change. Review Round 1 Ship." }
+}

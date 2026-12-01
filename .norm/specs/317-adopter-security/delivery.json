@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T20:09:06Z",
+  "summary": "Security gate for adopting repos: .norm/hooks/security-gate.mjs scans lines a job adds for secrets and JS/TS / Python risk patterns; norm check, stop hooks and the desk reopen accepted stamps on a hit; allow comment and verify.json off switch; norm security [--all].",
+  "verification": {
+    "commands": ["npm test", "npm run test:live", "npm run security", "norm init into an empty git repo + node .norm/hooks/security-gate.mjs"],
+    "result": "311 pass; L3 smoke pass; whole-repo scan clean; fresh install blocks an added os.system line. Each gate test fails with its wiring removed. Review Round 2 Ship."
+  }
+}
