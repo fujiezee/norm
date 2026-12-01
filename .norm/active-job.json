@@ -1,5 +1,5 @@
 {
-  "feature": "319-security-rules",
-  "branch": "feat/security-rules",
-  "worktree": ".worktree/feat-security-rules"
+  "feature": "320-artifact-origin",
+  "branch": "feat/artifact-origin",
+  "worktree": ".worktree/feat-artifact-origin"
 }

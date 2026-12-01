@@ -256,6 +256,15 @@ Additional notes:
   「修 bug」remain available. Deploy is not an end state; later iterations and
   defect feedback continue on the same project timeline.
 
+## Deliverable pages origin
+
+Deliverable HTML (`/api/artifact/<jobId>/…`, `/api/result/<jobId>/r<n>/…`) is
+served from a second loopback port chosen by the OS at start, not from :8787.
+Links keep the :8787 form; the desk answers 302 to the deliverable port. The
+desk `/api/*` refuses requests whose `Origin` is that port, so scripts inside a
+deliverable cannot call the desk. Module scripts and fetches of the page's own
+files work as usual on the deliverable origin.
+
 ## Verification
 
 Touching live desk UI / protocol UX: L0 + **`npm run test:live`** (L3) per
