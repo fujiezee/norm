@@ -1,5 +1,5 @@
 {
-  "feature": "321-remove-desk",
-  "branch": "feat/remove-desk",
-  "worktree": ".worktree/feat-remove-desk"
+  "feature": "322-gate-cache-ignore",
+  "branch": "fix/gate-cache-ignore",
+  "worktree": ".worktree/fix-gate-cache-ignore"
 }
