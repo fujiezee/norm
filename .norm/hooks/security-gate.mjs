@@ -22,8 +22,9 @@ import { fileURLToPath } from "node:url";
 
 // Used when the job branch is not one of these; the diff starts at their merge base.
 const INTEGRATION_BRANCHES = ["develop", "main", "master"];
-// The rule list below matches itself.
-const SELF = ".norm/hooks/security-gate.mjs";
+// The rule list below matches itself, so an unchanged copy of this file is
+// skipped; an edited copy is scanned like any file (no hiding place).
+const SELF_BYTES = fs.readFileSync(fileURLToPath(import.meta.url));
 
 const SECRET_RULES = [
   ["private key", /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/],
@@ -139,14 +140,13 @@ export function scanFiles(repoRoot, files) {
   const findings = [];
   const allowed = [];
   for (const [rel, only] of files) {
-    if (rel === SELF) continue;
     let buf;
     try {
       buf = fs.readFileSync(path.join(repoRoot, rel));
     } catch {
       continue; // deleted in the working tree
     }
-    if (buf.includes(0)) continue; // binary
+    if (buf.includes(0) || buf.equals(SELF_BYTES)) continue; // binary, or this gate
     const rules = [...SECRET_RULES, ...(CODE_RULES[path.extname(rel).toLowerCase()] || [])];
     const lines = buf.toString("utf8").split("\n");
     lines.forEach((text, i) => {

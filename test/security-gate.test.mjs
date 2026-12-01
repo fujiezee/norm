@@ -153,6 +153,20 @@ test("norm check treats an accepted job with a risky added line as not accepted"
   }
 });
 
+test("a secret appended to the gate file is caught", () => {
+  const dir = jobRepo();
+  try {
+    write(dir, ".norm/hooks/security-gate.mjs", fs.readFileSync(HOOK, "utf8"));
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "install gate");
+    assert.equal(securityStatus(dir).result, "pass", "unchanged copy is skipped");
+    fs.appendFileSync(path.join(dir, ".norm/hooks/security-gate.mjs"), `// ${AWS}\n`);
+    assert.deepEqual(hits(securityStatus(dir)).filter((h) => h.includes("AWS")).length, 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("desk reopens an accepted stamp on a security hit", () => {
   const stamp = { status: "accepted", acceptedAt: "t" };
   assert.equal(securityGateReopen(stamp, { result: "pass", findings: [] }), null);

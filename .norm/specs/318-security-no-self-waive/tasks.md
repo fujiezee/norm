@@ -8,3 +8,4 @@
 - [x] T6 Tests: job-branch off switch ignored; develop off switch honored; reasonless allow fails; allowed listed in CLI and check
 - [x] T7 Docs: norm-do, AGENTS.md, rules, testing.md, CHANGELOG
 - [ ] T8 Review Ship, stamp, merge to `develop`
+- [x] R1 Review round 1 Must fix 1: scan an edited copy of the gate file instead of skipping it by path
