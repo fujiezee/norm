@@ -99,3 +99,43 @@ Nothing found: `What this change does:`, then `Looks good. Ship.` and one line
 on what you checked.
 
 Lists findings, changes no code.
+
+## 5. Norm additions (not upstream)
+
+The sections above are the upstream Ponytail text. These checks come from
+Norm, where the agent that wrote a change also reviews it before its own
+job is accepted. Run them as part of step 2 and report the findings in the
+same groups and format.
+
+**Gate integrity.** Each of these is a **Must fix** unless the change itself
+gives a reason a human can check (a linked decision, a measurement, a removed
+feature):
+- A test removed, skipped or focused (`.skip`, `.only`, `xit`,
+  `@pytest.mark.skip`, `t.Skip(`), or an assertion made weaker.
+- A placeholder (`TODO`, `not implemented`, `pass`, an empty handler) in
+  code the job reports as done.
+- A test that cannot fail: it checks its own setup, repeats the code line for
+  line, or has no case it rejects.
+- The Brief's acceptance (`spec.md`) changed so that the delivered work
+  matches it.
+- A new `security-scan: allow` comment, or any change to
+  `.norm/memory/verify.json`: name each one, so the human sees it.
+
+**Brief check.** When the job has a Brief (`.norm/specs/<job>/spec.md`), go
+through its acceptance items one by one. An item that is not met is a
+**Must fix**. Work outside its scope is a **Should fix**, unless it is needed
+for an item.
+
+**Edge cases.** After the normal pass, read the change once more as someone
+trying to break it: empty or missing input, two runs at the same time, a
+failure halfway through (what is left behind?), a retry, and a command that
+fails but exits `0`.
+
+**Severity.**
+- A bug you confirmed stays a **Must fix**; never move it down to make the
+  verdict pass.
+- One root cause is one finding, at its worst severity.
+- When you are not sure, it is not a **Must fix**: say what you could not
+  confirm under `Not checked:`.
+- Every **Must fix** names the file and line, quotes the code, and says what
+  input or step triggers it.

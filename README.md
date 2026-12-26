@@ -85,7 +85,11 @@ gates work whenever Claude Code or Cursor runs the Norm rules.
    change). Before accept they run `ponytail-review` on the job diff and save
    `review.md` in the Brief. Only `Verdict: Ship.` for the current code
    passes; Must fix items go back as tasks, at most 2 rounds. `norm init`
-   installs the Ponytail skills for Claude Code, Cursor and Codex.
+   installs the Ponytail skills for Claude Code, Cursor and Codex. Norm adds
+   checks to the review, below the upstream text: tests removed or weakened,
+   placeholders, tests that cannot fail, acceptance edited to fit the work,
+   new security allow-lines or `verify.json` changes are Must fix; every
+   acceptance item of the Brief is checked; and an edge-case pass runs.
 4. **PR mode (opt-in).** With `.norm/memory/pr.json` set to
    `{ "enabled": true, "base": "develop" }`, a job merges through a GitHub PR
    instead of a local merge: push → `gh pr create` → CI → failures and
