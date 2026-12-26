@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.27.15 — 2026-12-26
+
 ### Feat: review checks for gamed gates
 
 - `ponytail-review` gets a "Norm additions" section below the unchanged upstream text, because in Norm the agent that wrote a change also reviews it
