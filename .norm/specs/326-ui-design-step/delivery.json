@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-26T05:58:06Z",
+  "summary": "norm-do uses ui-ux-pro-max for UI jobs (read design system, confirm new ones before saving, UI checks in review.md); norm check --workplace notes front-end repos without it. Skill installed globally on this machine.",
+  "verification": {
+    "commands": ["npm test", "norm security", "node --test test/ui-skill-note.test.mjs", "python3 -I ~/.claude/skills/ui-ux-pro-max/scripts/search.py (design system + ux domain)"],
+    "result": "43 pass; scan clean; new test fails without the change; skill search runs on this machine. Review Round 1 Ship."
+  }
+}

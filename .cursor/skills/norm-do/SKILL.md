@@ -53,6 +53,18 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
        in which case record assumptions in the Brief.
    - Deep ambiguity after a full Spec still uses `norm-clarify` (up to 5
      questions). Understand is the **lightweight front door** on every ask.
+   - **UI jobs** (the job changes how something looks, moves or is
+     interacted with) use the `ui-ux-pro-max` skill when it is installed:
+     - Read `design-system/<slug>/MASTER.md`; a `pages/<page>.md` beside it
+       overrides it for that page.
+     - New page or product with no `MASTER.md`: run its `--design-system`
+       search, then show the human the proposal (pattern, style, colors,
+       typography, what to avoid) with the restatement. Its results are
+       suggestions: drop what does not fit the product, such as a marketing
+       layout for an internal tool. Persist it (`--persist --output-dir
+       <repo root>`) only after the human confirms; this wait applies even
+       when the rules above allow proceeding. Never pass `--force`.
+     - Skill not installed: say so once in the restatement and go on.
 
 3. **Break down** — If `tasks.md` missing, write a checklist from the Spec.
    **Atomic + monitorable (mandatory):**
@@ -67,6 +79,8 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
 
 4. **Work** — Implement open tasks; mark `[x]` as you go. No scope beyond Spec.
    Code the `ponytail` skill way (level full): smallest complete change.
+   UI jobs follow the design system and the `ui-ux-pro-max` guidance for
+   the stack the project uses.
 
 5. **Accept** — Converge against Spec **and** `.norm/memory/testing.md`:
    run required verification (or record a written waiver), stamp `delivery.json`
@@ -104,6 +118,13 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
    must decide. Code changed after the review needs a new review. A
    `verify.json` waiver `docs-only` skips the review. `norm check` and the
    agent stop hooks reopen a stamp that fails this gate.
+
+   **UI checks** (UI jobs, when `ui-ux-pro-max` is installed; not enforced):
+   before the review, go through its pre-delivery checks
+   (`references/quick-reference.md` §1–§3: accessibility, touch and
+   interaction, performance; `references/pro-rules.md` too for native or
+   mobile app UI). Add a `UI checks:` section to `review.md` naming what was
+   checked and what was fixed.
 
    **PR mode** (`.norm/memory/pr.json` `enabled: true`): after review Ship,
    push the branch, `gh pr create --base <base>` (body: goal, acceptance,

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Feat: UI design step with `ui-ux-pro-max`
+
+- For jobs that change how something looks or is used, `norm-do` now uses the open-source `ui-ux-pro-max` skill when it is installed: it reads `design-system/<slug>/MASTER.md`, proposes a design system for a new page or product and saves it only after the human confirms, follows the skill's guidance for the project's stack, and records its pre-delivery checks in a `UI checks:` section of `review.md` (not a gate)
+- Norm does not bundle the skill; install it once per machine (README § UI design). `norm check --workplace` prints a note for a front-end repo (React, Vue, Svelte, Next.js, Nuxt, Angular, Astro, Solid, Preact, React Native or Flutter) where it is missing; the note never fails the check
+
 ## 0.27.14 — 2026-12-02
 
 ### Fix: verify gate works outside git checkouts

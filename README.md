@@ -135,6 +135,31 @@ Go-live and flows by issue type:
 
 ## Optional
 
+### UI design
+
+For jobs that change how something looks or is used, the employee uses the
+open-source [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+skill when it is installed:
+
+- It reads `design-system/<slug>/MASTER.md`. For a new page or product
+  without one, it shows you a proposed design system first and saves it only
+  after you confirm.
+- Before review it runs the skill's checks (accessibility, touch and
+  interaction, performance) and lists them in `review.md`. This is not a gate.
+
+Install it once per machine (needs Python 3); Norm does not bundle it:
+
+```text
+/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
+/plugin install ui-ux-pro-max@ui-ux-pro-max-skill
+```
+
+Or copy its `.claude/skills/ui-ux-pro-max` folder to `~/.claude/skills/`
+(link it into `~/.agents/skills/` for Codex). `norm check --workplace` notes
+a front-end repo where it is missing.
+
+### Method only
+
 ```bash
 npx @fujiezee/norm init --here --method
 ```

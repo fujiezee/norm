@@ -1,5 +1,5 @@
 {
-  "feature": "325-verify-non-git",
-  "branch": "fix/verify-non-git",
-  "worktree": ".worktree/fix-verify-non-git"
+  "feature": "326-ui-design-step",
+  "branch": "feat/ui-design-step",
+  "worktree": ".worktree/feat-ui-design-step"
 }

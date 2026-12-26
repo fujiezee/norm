@@ -17,6 +17,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
+import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -890,7 +891,31 @@ function checkWorkplace(target) {
     console.log(`${ok ? 'ok ' : 'MISS'}  [${kind}] ${rel}`)
     if (!ok) missing++
   }
+  if (usesFrontEnd(target) && !hasUiSkill(target)) {
+    console.log('note  front-end repo: ui-ux-pro-max skill not installed (README § UI design)')
+  }
   return missing
+}
+
+const FRONT_END_DEPS = ['react', 'vue', 'svelte', 'next', 'nuxt', '@angular/core', 'astro', 'solid-js', 'preact', 'react-native']
+
+function usesFrontEnd(target) {
+  if (existsSync(join(target, 'pubspec.yaml'))) return true
+  let pkg
+  try {
+    pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'))
+  } catch {
+    return false
+  }
+  const deps = { ...pkg?.dependencies, ...pkg?.devDependencies }
+  return FRONT_END_DEPS.some((name) => name in deps)
+}
+
+function hasUiSkill(target) {
+  const roots = [target, homedir()].flatMap((base) =>
+    ['.claude', '.agents', '.cursor'].map((host) => join(base, host, 'skills')),
+  )
+  return roots.some((dir) => existsSync(join(dir, 'ui-ux-pro-max', 'SKILL.md')))
 }
 
 function checkDelivery(target, { allJobs, policy }) {

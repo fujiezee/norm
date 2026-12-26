@@ -34,6 +34,8 @@
 3. **代码评审。** 数字员工按 Ponytail 方式写代码（最小的完整改动）。验收前对本次改动跑 `ponytail-review`，结果存为 Brief 里的 `review.md`。只有针对当前代码的 `Verdict: Ship.` 才放行；Must fix 退回成任务，最多 2 轮。`norm init` 会为 Claude Code、Cursor、Codex 装好 Ponytail skill。
 4. **PR 模式（可选开启）。** 把 `.norm/memory/pr.json` 设为 `{ "enabled": true, "base": "develop" }` 后，任务不再本地合并，而是走 GitHub PR：push → `gh pr create` → CI → 失败和 Request changes 退回给数字员工改（CI 最多 3 轮）→ 全绿后自动合并。PR 合并了才算「已交付」。需要先登录 `gh`。打开这个开关，就等于授权 push 本次任务的分支并合并它的 PR。
 
+界面设计（可选）：任务会改界面外观或交互时，数字员工会用开源的 [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) skill（装了才用）。它先读 `design-system/<项目>/MASTER.md`；新页面、新产品还没有设计规范时，先把生成的规范给你看，你确认了才保存。评审前按它的清单检查无障碍、触控交互和性能，结果写进 `review.md`，这一步不拦验收。Norm 不自带它，每台机器装一次（需要 Python 3），在 Claude Code 里：`/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill`，再 `/plugin install ui-ux-pro-max@ui-ux-pro-max-skill`。前端仓库没装时，`norm check --workplace` 会提醒。
+
 部署静态站：[`docs/agent/deploy-github.md`](docs/agent/deploy-github.md)（GitHub Pages，`gh` + Actions）。
 
 ### 仓库规矩（给协作和数字员工用）
