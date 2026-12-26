@@ -5,4 +5,4 @@
 - [x] T2 norm check --workplace: UI repo without the skill gets a note
 - [x] T3 Tests for T2 (note, global skill, project skill, non-UI repo)
 - [x] T4 Docs: README EN/ZH, testing.md, CHANGELOG
-- [ ] T5 Review Ship, stamp, merge to develop
+- [x] T5 Review Ship, stamp, merge to develop
