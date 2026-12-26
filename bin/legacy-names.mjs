@@ -1,8 +1,8 @@
 // Norm was called duaer-spec until 0.27.11. Imported first by the CLI entry
 // points so installs and shells from before the rename keep working.
-import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 // DUAER_* env vars still apply when the NORM_* name is unset.
 export function adoptLegacyEnv(env = process.env) {
@@ -13,17 +13,22 @@ export function adoptLegacyEnv(env = process.env) {
   }
 }
 
-// ~/.duaer (desk workspace, tools, update cache) moves to ~/.norm. Entries
-// ~/.norm already has win; ~/.duaer is removed only once it is empty.
+// What duaer-spec wrote to ~/.duaer. Other Duaer apps keep files there too
+// (such as secrets), so nothing else may be moved.
+const HOME_ENTRIES = ['live', 'tools', 'update-check.json', 'cli-tools-check.json']
+
+// These entries move to ~/.norm. Entries ~/.norm already has win; ~/.duaer is
+// removed only once it is empty.
 export function migrateLegacyHome(home = homedir(), env = process.env) {
   // NODE_TEST_CONTEXT: CLIs spawned by `node --test` must not move the developer's real home.
   if (env.NORM_HOME || env.NODE_TEST_CONTEXT) return
   const from = join(home, '.duaer')
   const to = join(home, '.norm')
   if (!existsSync(from)) return
-  if (!existsSync(to)) return renameSync(from, to)
-  for (const name of readdirSync(from)) {
-    if (!existsSync(join(to, name))) renameSync(join(from, name), join(to, name))
+  for (const name of HOME_ENTRIES) {
+    if (!existsSync(join(from, name)) || existsSync(join(to, name))) continue
+    mkdirSync(to, { recursive: true })
+    renameSync(join(from, name), join(to, name))
   }
   if (readdirSync(from).length === 0) rmSync(from, { recursive: true })
 }
@@ -45,7 +50,7 @@ const HOOK_CONFIGS = ['.claude/settings.json', '.cursor/hooks.json', '.codex/hoo
  * hook commands → .norm/hooks/…, and drop the old duaer-* adapters that
  * `update` re-installs under norm-* names. Returns what it did.
  */
-export function migrateLegacyRepo(target) {
+export function migrateLegacyRepo(target, home = homedir()) {
   const done = []
   const mv = (from, to) => {
     if (existsSync(join(target, from)) && !existsSync(join(target, to))) {
@@ -53,7 +58,8 @@ export function migrateLegacyRepo(target) {
       done.push(`${from} → ${to}`)
     }
   }
-  mv('.duaer', '.norm')
+  // ~/.duaer is shared with other Duaer apps: migrateLegacyHome handles it
+  if (resolve(target) !== resolve(home)) mv('.duaer', '.norm')
   mv('DUADER.md', 'NORM.md')
   mv('.norm/duaer-init.json', '.norm/norm-init.json')
 
