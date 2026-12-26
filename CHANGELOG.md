@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.27.16 — 2026-12-26
+
 ### Fix: other apps' files in `~/.duaer` stay there
 
 - `norm` moved everything in `~/.duaer` to `~/.norm`, which would have taken the `secrets` folder other Duaer apps read. It now moves only what duaer-spec wrote: `live`, `tools`, `update-check.json` and `cli-tools-check.json`. `norm update` in the home directory no longer renames `~/.duaer`
