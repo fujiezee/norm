@@ -30,6 +30,9 @@ test("workplace check: front-end repos without ui-ux-pro-max get a note that nev
     mkdirSync(repo);
     mkdirSync(home);
     writeFileSync(path.join(repo, "package.json"), '{"name":"api","dependencies":{"express":"^4"}}');
+    writeFileSync(path.join(repo, "package.json"), "null");
+    assert.equal(workplace(repo, home).stderr, "", "a package.json holding null does not crash the check");
+    writeFileSync(path.join(repo, "package.json"), '{"name":"api","dependencies":{"express":"^4"}}');
     const plain = workplace(repo, home);
     assert.doesNotMatch(plain.stdout, NOTE, "no note for a repo without a front-end stack");
 

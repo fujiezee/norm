@@ -907,7 +907,7 @@ function usesFrontEnd(target) {
   } catch {
     return false
   }
-  const deps = { ...pkg.dependencies, ...pkg.devDependencies }
+  const deps = { ...pkg?.dependencies, ...pkg?.devDependencies }
   return FRONT_END_DEPS.some((name) => name in deps)
 }
 
