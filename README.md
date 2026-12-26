@@ -85,7 +85,11 @@ gates work whenever Claude Code or Cursor runs the Norm rules.
    change). Before accept they run `ponytail-review` on the job diff and save
    `review.md` in the Brief. Only `Verdict: Ship.` for the current code
    passes; Must fix items go back as tasks, at most 2 rounds. `norm init`
-   installs the Ponytail skills for Claude Code, Cursor and Codex.
+   installs the Ponytail skills for Claude Code, Cursor and Codex. Norm adds
+   checks to the review, below the upstream text: tests removed or weakened,
+   placeholders, tests that cannot fail, acceptance edited to fit the work,
+   new security allow-lines or `verify.json` changes are Must fix; every
+   acceptance item of the Brief is checked; and an edge-case pass runs.
 4. **PR mode (opt-in).** With `.norm/memory/pr.json` set to
    `{ "enabled": true, "base": "develop" }`, a job merges through a GitHub PR
    instead of a local merge: push → `gh pr create` → CI → failures and
@@ -134,6 +138,31 @@ Go-live and flows by issue type:
 (configure commands in `.norm/handoff.json`).
 
 ## Optional
+
+### UI design
+
+For jobs that change how something looks or is used, the employee uses the
+open-source [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+skill when it is installed:
+
+- It reads `design-system/<slug>/MASTER.md`. For a new page or product
+  without one, it shows you a proposed design system first and saves it only
+  after you confirm.
+- Before review it runs the skill's checks (accessibility, touch and
+  interaction, performance) and lists them in `review.md`. This is not a gate.
+
+Install it once per machine (needs Python 3); Norm does not bundle it:
+
+```text
+/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
+/plugin install ui-ux-pro-max@ui-ux-pro-max-skill
+```
+
+Or copy its `.claude/skills/ui-ux-pro-max` folder to `~/.claude/skills/`
+(link it into `~/.agents/skills/` for Codex). `norm check --workplace` notes
+a front-end repo where it is missing.
+
+### Method only
 
 ```bash
 npx @fujiezee/norm init --here --method

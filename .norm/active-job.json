@@ -1,5 +1,5 @@
 {
-  "feature": "325-verify-non-git",
-  "branch": "fix/verify-non-git",
-  "worktree": ".worktree/fix-verify-non-git"
+  "feature": "327-review-addendum",
+  "branch": "feat/review-addendum",
+  "worktree": ".worktree/feat-review-addendum"
 }

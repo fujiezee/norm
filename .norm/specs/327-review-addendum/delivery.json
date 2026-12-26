@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-26T06:08:27Z",
+  "summary": "ponytail-review gets Norm additions below the unchanged upstream text: gate integrity, Brief check, edge-case pass, severity rules. Not measured, by the human's choice.",
+  "verification": {
+    "commands": ["npm test", "node .norm/hooks/security-gate.mjs", "cmp of the upstream part"],
+    "result": "43 pass; scan clean; upstream part unchanged. Review Round 1 Ship."
+  }
+}

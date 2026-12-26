@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-01T21:48:02Z",
+  "summary": "Verify gate judges a fresh run outside git checkouts (hooks skip). Released 0.27.14 via Trusted Publishing; global CLI and /Users/morgan/digital-employees on 0.27.14.",
+  "verification": {
+    "commands": ["npm test", "norm security --all", "gh run watch (CI develop, CI main, Publish npm package)", "npm registry dist-tags", "norm check /Users/morgan/digital-employees"],
+    "result": "42 pass; scan clean; CI green; npm latest 0.27.14 (no OTP needed); digital-employees on 0.27.14, norm check ok. Review Round 1 Ship."
+  }
+}

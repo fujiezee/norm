@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.27.15 — 2026-12-26
+
+### Feat: review checks for gamed gates
+
+- `ponytail-review` gets a "Norm additions" section below the unchanged upstream text, because in Norm the agent that wrote a change also reviews it
+- Must fix unless the change gives a reason: tests removed, skipped or weakened; placeholders in work reported as done; tests that cannot fail; Brief acceptance edited to fit the work; new `security-scan: allow` lines or `verify.json` changes
+- Every acceptance item of the Brief is checked; work outside it is named
+- An edge-case pass (empty input, two runs at once, failure midway, retry, a failure that exits `0`) follows the normal review
+- A confirmed bug stays Must fix; one root cause is one finding; an unsure finding is not Must fix; every Must fix names file and line, quotes the code and gives the trigger
+- `norm update` installs the new text into each repo
+
+### Feat: UI design step with `ui-ux-pro-max`
+
+- For jobs that change how something looks or is used, `norm-do` now uses the open-source `ui-ux-pro-max` skill when it is installed: it reads `design-system/<slug>/MASTER.md`, proposes a design system for a new page or product and saves it only after the human confirms, follows the skill's guidance for the project's stack, and records its pre-delivery checks in a `UI checks:` section of `review.md` (not a gate)
+- Norm does not bundle the skill; install it once per machine (README § UI design). `norm check --workplace` prints a note for a front-end repo (React, Vue, Svelte, Next.js, Nuxt, Angular, Astro, Solid, Preact, React Native or Flutter) where it is missing; the note never fails the check
+
 ## 0.27.14 — 2026-12-02
 
 ### Fix: verify gate works outside git checkouts
