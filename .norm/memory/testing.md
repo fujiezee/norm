@@ -26,7 +26,7 @@ L3 when an automated suite covers the touched path.
 | Docs / comments only | None (note in Brief) |
 | Internal code, same behavior | L0 + L1 for affected packages |
 | API / data / core path | L0 + L1 + L2 (or documented equivalent) |
-| User-visible or protocol-visible UI/UX | L0 + L3 + update E2E catalog |
+| User-visible or protocol-visible UI/UX | L0 + L3 + update E2E catalog; with `ui-ux-pro-max` installed, its pre-delivery checks (`UI checks:` in `review.md`) |
 | Auth / payments / irreversible ops | Above + L4 if L3 cannot cover |
 | Spawns processes, builds file paths from input, adds or changes an HTTP route, or handles credentials | Above + SEC + `security-review` of the diff; new trust boundary gets a test |
 

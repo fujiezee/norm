@@ -33,6 +33,7 @@ the table for their app.
 | E2E-224 | Accepted job with failing or unrun `verify.json` commands on the current commit stays unaccepted in `norm check` and is blocked by the stop hook; `norm check` runs them and passes once green; a job branch cannot weaken develop's commands | `npm test` |
 | E2E-225 | Security gate: risky lines the job added block `accepted`; `security-scan: allow <reason>` keeps a line and lists it; only a develop commit turns the gate off | `npm test` |
 | E2E-226 | `norm live` explains the web desk was removed and exits 1 | manual |
+| E2E-227 | `norm check --workplace` notes a front-end repo without the `ui-ux-pro-max` skill (project or global) and keeps the exit code; no note for a non-UI repo | `npm test` |
 | E2E-002 | README: install once, then plain-language asks | manual |
 | E2E-003 | Always-on rule requires autonomous job loop without user slash | manual |
 | E2E-004 | Default `coach`: unfinished job — agent must not claim done | manual |
