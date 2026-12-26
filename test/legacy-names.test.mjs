@@ -50,6 +50,24 @@ test("~/.duaer moves to ~/.norm, skipped under node --test", () => {
   }
 });
 
+test("other apps' files in ~/.duaer stay there", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "norm-home-secrets-"));
+  try {
+    put(home, ".duaer/secrets/.machine-key");
+    put(home, ".duaer/live/desk.sqlite");
+    migrateLegacyRepo(home, home);
+    assert.ok(existsSync(path.join(home, ".duaer/secrets/.machine-key")), "update in the home directory");
+    migrateLegacyHome(home, {});
+    assert.ok(existsSync(path.join(home, ".duaer/secrets/.machine-key")), "no ~/.norm yet");
+    assert.ok(existsSync(path.join(home, ".norm/live/desk.sqlite")), "own entries still move");
+    migrateLegacyHome(home, {});
+    assert.ok(existsSync(path.join(home, ".duaer/secrets/.machine-key")), "~/.norm exists");
+    assert.ok(!existsSync(path.join(home, ".norm/secrets")));
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test("update moves a duaer-spec install onto Norm names", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "norm-legacy-repo-"));
   try {

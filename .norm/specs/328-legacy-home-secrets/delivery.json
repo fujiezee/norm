@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-26T06:22:28Z",
+  "summary": "norm moves only its own entries out of ~/.duaer; secrets and other apps' files stay.",
+  "verification": {
+    "commands": ["npm test", "node .norm/hooks/security-gate.mjs"],
+    "result": "44 pass; scan clean; new test fails without the fix. Review Round 1 Ship."
+  }
+}
