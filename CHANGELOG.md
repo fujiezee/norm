@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.27.17 — 2026-12-30
+
 ### Docs: only the current product name
 
 - README, CHANGELOG, skills, extension metadata and CLI messages no longer mention the former name. Older installs still move over with `norm update`
