@@ -1,1 +1,6 @@
-{ "status": "open" }
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-30T09:52:16Z",
+  "summary": "The security gate no longer flags its own older released copies; edited copies are still scanned.",
+  "verification": { "commands": ["npm test", "npm run security"], "result": "52 pass; scan clean. Review Round 1 Ship." }
+}

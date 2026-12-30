@@ -5,4 +5,4 @@
 - [x] T3 Released copies skipped by hash
 - [x] T4 Attack test: edited copies are caught
 - [x] T5 CHANGELOG; tests and scan pass
-- [ ] T6 Review Ship and stamp
+- [x] T6 Review Ship and stamp
