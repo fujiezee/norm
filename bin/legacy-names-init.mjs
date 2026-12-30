@@ -5,5 +5,5 @@ adoptLegacyEnv()
 try {
   migrateLegacyHome()
 } catch (err) {
-  console.error(`warn: could not move ~/.duaer to ~/.norm (${err.message})`)
+  console.error(`warn: could not move older data to ~/.norm (${err.message})`)
 }

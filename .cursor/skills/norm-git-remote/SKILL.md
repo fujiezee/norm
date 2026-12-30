@@ -31,8 +31,8 @@ git config --get remote.origin.url
 
 Parse the remote URL and determine:
 
-1. **Repository owner**: Extract from the URL (e.g., `github` from `https://github.com/github/duaer-spec.git`)
-2. **Repository name**: Extract from the URL (e.g., `duaer-spec` from `https://github.com/github/duaer-spec.git`)
+1. **Repository owner**: Extract from the URL (e.g., `acme` from `https://github.com/acme/webapp.git`)
+2. **Repository name**: Extract from the URL (e.g., `webapp` from `https://github.com/acme/webapp.git`)
 3. **Is GitHub**: Whether the remote points to a GitHub repository
 
 Supported URL formats:

@@ -1,4 +1,4 @@
-# ADR 004: Rename duaer-spec to Norm
+# ADR 004: Name the product Norm
 
 ## Status
 
@@ -6,8 +6,8 @@ Accepted
 
 ## Context
 
-The product is an AI development standard. "duaer-spec" did not say that, and
-the `-spec` suffix contradicted the pitch that users never operate Spec phases.
+The product is an AI development standard. The former name did not say that, and
+its `-spec` suffix contradicted the pitch that users never operate Spec phases.
 The npm name `norm` is taken.
 
 ## Decision
@@ -16,12 +16,12 @@ The npm name `norm` is taken.
 2. Installed layout: `.norm/`, `NORM.md`, `norm-*` skills, `norm.md` /
    `norm.mdc` rules, `NORM_*` env vars, `~/.norm` home.
 3. Compatibility (`bin/legacy-names.mjs`):
-   - No `duaer` / `duaer-spec` bin aliases: they would clash with a global `duaer-spec` install (`EEXIST`). The deprecated `duaer-spec` package tells users to `npm rm -g duaer-spec` first.
-   - `DUAER_*` env vars fill unset `NORM_*` names.
-   - The first CLI run moves `~/.duaer` to `~/.norm` when `~/.norm` is absent.
-   - `norm init` / `update` move a repo's `.duaer/`, `DUADER.md`, init marker,
-     and hook commands to the new names and remove the old `duaer-*` adapters.
-4. The GitHub repository moves from `Duaer/duaer-spec` to `fujiezee/norm`
+   - No bin aliases for the former names: they would clash with a global install of the former package (`EEXIST`). That deprecated package tells users to remove it first.
+   - Former env var names fill unset `NORM_*` names.
+   - The first CLI run moves the former home folder to `~/.norm` when `~/.norm` is absent.
+   - `norm init` / `update` move a repo's state folder, guide, init marker,
+     and hook commands to the new names and remove the old adapters.
+4. The GitHub repository moves to `fujiezee/norm`
    (GitHub redirects old repo links). The intro site moves to
    `https://fujiezee.github.io/norm/`; the old Pages URL does not redirect.
 
@@ -29,4 +29,6 @@ The npm name `norm` is taken.
 
 - Existing installs upgrade with one `npx @fujiezee/norm update`.
 - Desk UI preferences kept in browser storage under old key names reset once.
-- Job history (past Briefs, past CHANGELOG entries) keeps the old names.
+- Past Briefs keep the old names. Everything shipped to users, past CHANGELOG
+  entries included, uses the current ones; only the migration code in
+  `bin/legacy-names.mjs` still has to match the former names.
