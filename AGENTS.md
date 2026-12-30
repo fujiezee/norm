@@ -42,9 +42,7 @@ commands, phase names, or CLI flags.
    from a casual sentence to code. Before coding, list how the change could be
    attacked under `## Attacks` in the Brief (attack → defense → test, or
    `None: <why>`), and build each defense and its test with the feature, not
-   after it. Outside input never reaches a shell, query, file path, server-side
-   URL or page unchecked, and every access is authorized on the server. Full
-   rule: `secure-coding` in the host's rules folder.
+   after it (rule: `secure-coding`).
 5. **Ponytail:** write code the `ponytail` skill way (smallest complete
    change). Before stamping `accepted`, commit, run `ponytail-review` on the
    job diff and save it as `review.md` in the Brief (`Round: N`,

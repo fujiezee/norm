@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-### Feat: defend against attacks while writing the code
+### Feat: attacks are listed before coding
 
-- New always-on rule `secure-coding` for Cursor, Claude Code, Windsurf, Devin, Cline and Continue: think as the attacker before the first line of code, with a default defense for each place outside input can reach (shell, query, file path, URL, page, ids, money, uploads, model prompts and more)
+- New short always-on rule `secure-coding` for Cursor, Claude Code, Windsurf, Devin, Cline and Continue: list the attacks, build each defense with the feature, test with hostile input. In two small blind comparisons the code was equally safe with and without it; what it adds is a written list a human can check
 - Every Brief gets an `## Attacks` section before coding: attack → defense → test, or `None: <why>`. Each defense and its attack test is built with the feature, not in a later hardening step
 - `ponytail-review` treats a missing section, a listed attack without defense or test, and a working attack that was not listed as Must fix
 

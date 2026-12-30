@@ -1,5 +1,5 @@
 {
-  "feature": "332-secure-coding",
-  "branch": "feat/secure-coding",
-  "worktree": ".worktree/feat-secure-coding"
+  "feature": "333-slim-secure-coding",
+  "branch": "fix/slim-secure-coding",
+  "worktree": ".worktree/fix-slim-secure-coding"
 }
