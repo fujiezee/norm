@@ -78,6 +78,15 @@
 - What happens when [boundary condition]?
 - How does system handle [error scenario]?
 
+## Attacks *(mandatory)*
+
+<!--
+  Written before any code. Only attacks that fit this feature.
+  Nothing applies: replace the list with one line, "None: <why>".
+-->
+
+- [How an attacker abuses this feature] → [defense built into it] → [test that proves the attack is refused]
+
 ## Requirements *(mandatory)*
 
 <!--

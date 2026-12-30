@@ -516,7 +516,7 @@ function installExtraHosts(target, opts) {
   writeIfNeeded(join(target, '.aider.conf.yml'), defaultAiderConf(), opts)
   console.log('  .aider.conf.yml')
 
-  const ruleNames = ['norm.md', 'agents-workflow.md', 'ai-ui-copy.md']
+  const ruleNames = ['norm.md', 'agents-workflow.md', 'ai-ui-copy.md', 'secure-coding.md']
 
   // Windsurf (Cascade) + Devin Desktop
   installRuleSet(
@@ -601,17 +601,17 @@ function installOps(target, opts) {
   console.log('  AGENTS.md')
 
   ensureDir(join(target, '.cursor', 'rules'))
-  for (const name of ['agents-workflow.mdc', 'ai-ui-copy.mdc']) {
+  for (const name of ['agents-workflow.mdc', 'ai-ui-copy.mdc', 'secure-coding.mdc']) {
     copyPath(
       join(PKG_ROOT, '.cursor', 'rules', name),
       join(target, '.cursor', 'rules', name),
       opts,
     )
   }
-  console.log('  .cursor/rules/agents-workflow.mdc, ai-ui-copy.mdc')
+  console.log('  .cursor/rules/agents-workflow.mdc, ai-ui-copy.mdc, secure-coding.mdc')
 
   ensureDir(join(target, '.claude', 'rules'))
-  for (const name of ['agents-workflow.md', 'ai-ui-copy.md']) {
+  for (const name of ['agents-workflow.md', 'ai-ui-copy.md', 'secure-coding.md']) {
     const src = join(PKG_ROOT, '.claude', 'rules', name)
     if (existsSync(src)) {
       copyPath(src, join(target, '.claude', 'rules', name), opts)
@@ -624,7 +624,7 @@ function installOps(target, opts) {
       )
     }
   }
-  console.log('  .claude/rules/agents-workflow.md, ai-ui-copy.md')
+  console.log('  .claude/rules/agents-workflow.md, ai-ui-copy.md, secure-coding.md')
 
   ensureDir(join(target, 'docs', 'agent'))
   for (const name of [
