@@ -7,6 +7,6 @@
 - [x] T5 Tests: each way to fail, forged result, dismissed, no file
 - [x] T6 norm-do intake and review skill
 - [x] T7 testing.md, README EN/ZH, CHANGELOG, ADR-005
-- [ ] T8 security-review of the diff
+- [x] T8 security review of the diff (by hand: the skill did not start in this worktree)
 - [x] T9 `npm test` and `npm run security` pass
-- [ ] T10 Review Ship and stamp
+- [x] T10 Review Ship and stamp
