@@ -131,6 +131,15 @@ trying to break it: empty or missing input, two runs at the same time, a
 failure halfway through (what is left behind?), a retry, and a command that
 fails but exits `0`.
 
+**Attack paths.** The security gate matches single lines, so it cannot see
+these. When the change takes input from outside, follow that input:
+- Path traversal: input joined into a file path can leave the intended
+  folder (`../`, an absolute path, a symlink).
+- SSRF (the server is made to fetch an address the attacker picks): input
+  sets a URL or host that the server requests, including through a redirect.
+- Missing authorization: a route or action that does not check who is
+  calling, or that takes an id without checking that the caller may use it.
+
 **Severity.**
 - A bug you confirmed stays a **Must fix**; never move it down to make the
   verdict pass.

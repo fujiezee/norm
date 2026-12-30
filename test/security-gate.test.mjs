@@ -213,6 +213,7 @@ test("this repo has no risky lines", () => {
 test("rule table: each pattern hits, look-alikes do not", () => {
   // Split with + so this file does not trip the gate itself.
   const J = (s) => s.replaceAll("|", "");
+  const SHELL_EXEC = "exec / execSync" + " (shell)";
   const cases = [
     ["a.js", J("el.inner|HTML = `<b>${name}</b>`;"), "HTML sink (innerHTML / outerHTML)"],
     ["a.js", J('el.inner|HTML = "";'), null],
@@ -222,6 +223,18 @@ test("rule table: each pattern hits, look-alikes do not", () => {
     ["a.js", J("https.get(u, { rejectUnauthorized|: false });"), "TLS check off"],
     ["a.js", J('process.env.NODE_TLS_REJECT_|UNAUTHORIZED = "0";'), "TLS check off"],
     ["a.js", J("delete process.env.NODE_TLS_REJECT_|UNAUTHORIZED;"), null],
+    ["a.js", J("cp.ex|ec(input);"), SHELL_EXEC],
+    ["a.js", J("child_process.ex|ecSync(`ls ${dir}`);"), SHELL_EXEC],
+    ["a.js", J('require("node:child_process").ex|ec(input);'), SHELL_EXEC],
+    ["a.js", "const m = /x/.exec(input) || regex.exec(input);", null],
+    ["a.js", 'db.exec("PRAGMA foreign_keys = ON");', null],
+    ["a.js", 'cp.execFile("git", ["status"]);', null],
+    ["a.js", J('spawn("sh", ["-|c", cmd]);'), "shell -c with a built command"],
+    ["a.js", J("spawn('/bin/bash', ['-l|c', `ls ${dir}`]);"), "shell -c with a built command"],
+    ["a.js", J('spawn("sh", ["-|c", `ls`]);'), "shell -c with a built command"],
+    ["a.js", J('spawn("sh", ["-|c", "ls " + dir]);'), "shell -c with a built command"],
+    ["a.js", J(`spawn("sh", ["-|c", "echo 'hi'"]);`), null],
+    ["a.js", J(`spawn("sh", ["-|c", 'ls "$1"', "sh", dir]);`), null],
     ["a.py", J("data = pickle.lo|ads(blob)"), "unsafe deserialization"],
     ["a.py", J("cfg = yaml.lo|ad(f)"), "unsafe deserialization"],
     ["a.py", J("cfg = yaml.lo|ad(f, Loader=yaml.SafeLoader)"), null],

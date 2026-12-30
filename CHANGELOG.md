@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fix: security gate catches more shell injection
+
+- `exec` / `execSync` called on `child_process`, `childProcess`, `cp` or `require("child_process")` is now a hit; `regex.exec()` and `db.exec()` still pass
+- A shell run with `-c` is a hit whenever the command is not one plain string (a variable, a template, `"a" + b`), also for `/bin/sh`, `zsh` and `dash`. The rule is now called "shell -c with a built command"
+- Still line patterns: other import aliases and calls split over several lines are not seen
+- `ponytail-review` follows outside input for path traversal, SSRF and missing authorization, which a line pattern cannot judge
+
 ## 0.27.17 — 2026-12-30
 
 ### Docs: only the current product name

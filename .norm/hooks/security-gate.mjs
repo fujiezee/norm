@@ -49,8 +49,16 @@ const SECRET_RULES = [
 
 const JS_RULES = [
   ["shell: true", /\bshell:\s*true\b/],
-  ["exec / execSync (shell)", /(?<![.\w])exec(?:Sync)?\s*\(/],
-  ["shell -c with template string", /["'](?:ba)?sh["']\s*,\s*\[\s*["']-l?c["']\s*,\s*`/],
+  // A method call counts only on a child_process name: regex.exec() and db.exec() are fine.
+  [
+    "exec / execSync (shell)",
+    /(?:(?<![.\w])|\b(?:child_process|childProcess|cp)\.|\brequire\(\s*["'](?:node:)?child_process["']\s*\)\.)exec(?:Sync)?\s*\(/,
+  ],
+  // A whole plain string literal is fine; a variable, template or "a" + b is not.
+  [
+    "shell -c with a built command",
+    /["'](?:[\w/]*\/)?(?:ba|da|z)?sh["']\s*,\s*\[\s*["']-l?c["']\s*,(?!\s*(?:"[^"]*"|'[^']*')\s*[,\]])(?=\s*\S)/,
+  ],
   ["eval", /(?<![.\w])eval\s*\(/],
   ["new Function", /\bnew Function\s*\(/],
   // A plain string literal ("" or "<br>") is fine; anything built is not.
