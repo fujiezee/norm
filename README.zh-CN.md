@@ -45,8 +45,6 @@
 
 下面「安装 / 更新」是怎么用；上面这一节是**能干什么**。
 
-> 原名 **duaer-spec**。已经装过的仓库，跑一次 `npx @fujiezee/norm update` 即可。全局 CLI：`npm rm -g duaer-spec && npm i -g @fujiezee/norm`。
-
 ## 安装
 
 ```bash

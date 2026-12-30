@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+### Docs: only the current product name
+
+- README, CHANGELOG, skills, extension metadata and CLI messages no longer mention the former name. Older installs still move over with `norm update`
+
 ## 0.27.16 — 2026-12-26
 
-### Fix: other apps' files in `~/.duaer` stay there
+### Fix: other apps' files in the former home folder stay there
 
-- `norm` moved everything in `~/.duaer` to `~/.norm`, which would have taken the `secrets` folder other Duaer apps read. It now moves only what duaer-spec wrote: `live`, `tools`, `update-check.json` and `cli-tools-check.json`. `norm update` in the home directory no longer renames `~/.duaer`
+- `norm` moved everything in the former home folder to `~/.norm`, which would have taken the `secrets` folder other apps read. It now moves only what older versions wrote: `live`, `tools`, `update-check.json` and `cli-tools-check.json`. `norm update` in the home directory no longer renames the former folder
 
 ## 0.27.15 — 2026-12-26
 
@@ -72,7 +76,7 @@
 
 ### Chore: repository is `fujiezee/norm`
 
-- The GitHub repository moved from `Duaer/duaer-spec` to `fujiezee/norm` (old links redirect); package metadata and docs point at the new repo
+- The GitHub repository moved to `fujiezee/norm` (old links redirect); package metadata and docs point at the new repo
 - The intro site is now https://fujiezee.github.io/norm/
 
 ## 0.27.12 — 2026-11-24
@@ -80,28 +84,28 @@
 ### Fix: npm package is `@fujiezee/norm`
 
 - npm refused the name `ainorm` (too close to `unorm`), so 0.27.11 never reached npm. The package is now `@fujiezee/norm`; the CLI is still `norm`
-- Dropped the `duaer` / `duaer-spec` bin aliases, which would clash with a global `duaer-spec` install. Upgrade the global CLI with `npm rm -g duaer-spec && npm i -g @fujiezee/norm`
+- Dropped the former bin aliases, which would clash with a global install of the former package. Remove that package, then `npm i -g @fujiezee/norm`
 - L3 smoke test no longer opens a browser tab
 
 ## 0.27.11 — 2026-11-24
 
-### Feat: rename duaer-spec to Norm
+### Feat: the product is named Norm
 
-- The product is now **Norm**: npm package `ainorm`, CLI `norm` (`duaer` and `duaer-spec` still work as aliases)
-- Installs use `.norm/`, `NORM.md`, `norm-*` skills and `NORM_*` env vars; `norm update` (or `npx ainorm update`) moves a duaer-spec repo over in place, and the first CLI run moves `~/.duaer` to `~/.norm`
-- `DUAER_*` env vars still apply when the `NORM_*` name is unset
+- The product is now **Norm**: npm package `ainorm`, CLI `norm` (the former names still work as aliases)
+- Installs use `.norm/`, `NORM.md`, `norm-*` skills and `NORM_*` env vars; `norm update` (or `npx ainorm update`) moves an older install over in place, and the first CLI run moves the former home folder to `~/.norm`
+- Former env var names still apply when the `NORM_*` name is unset
 
 ## 0.27.10 — 2026-10-26
 
 ### Fix: handoff no longer restarts the FDE desk
 
-- Handoff no longer restarts the FDE desk: `.duaer/handoff.json`, `AGENTS.md` and the workflow rules drop the `launchctl kickstart …live8787` step, which reloaded the desk on every job handoff
+- Handoff no longer restarts the FDE desk: `.norm/handoff.json`, `AGENTS.md` and the workflow rules drop the `launchctl kickstart …live8787` step, which reloaded the desk on every job handoff
 
 ## 0.27.9 — 2026-10-26
 
 ### Feat: hook commit reminder
 
-- `duaer init` / `update` remind you to commit the Claude Code review hook files (with the exact commands), and `duaer check` warns while they are missing or uncommitted, because request worktrees only get committed files
+- `norm init` / `update` remind you to commit the Claude Code review hook files (with the exact commands), and `norm check` warns while they are missing or uncommitted, because request worktrees only get committed files
 
 ## 0.27.8 — 2026-10-26
 
@@ -111,8 +115,8 @@
 
 ### Feat: PR + CI merge loop (opt-in)
 
-- `.duaer/memory/pr.json` (`{ "enabled": true, "base": "develop" }`) turns on PR mode: push → `gh pr create` → CI → failures and Request changes go back as tasks (max 3 CI rounds) → `gh pr merge` when green; turning it on authorizes pushing the request branch and merging its PR
-- In PR mode a job counts as accepted only when its PR is merged: `duaer check` / `duaer job`, the stop hooks and the FDE desk check it through `gh` (`.duaer/hooks/pr-gate.mjs`)
+- `.norm/memory/pr.json` (`{ "enabled": true, "base": "develop" }`) turns on PR mode: push → `gh pr create` → CI → failures and Request changes go back as tasks (max 3 CI rounds) → `gh pr merge` when green; turning it on authorizes pushing the request branch and merging its PR
+- In PR mode a job counts as accepted only when its PR is merged: `norm check` / `norm job`, the stop hooks and the FDE desk check it through `gh` (`.norm/hooks/pr-gate.mjs`)
 - Desk Progress shows the PR state in all locales; the deliverables page links the PR; dispatch and revise prompts switch to the PR merge step
 - Without `pr.json` the local merge flow is unchanged
 - Fix: the stop hook now finds FDE-dispatched jobs (`active-job.json` `specDir`)
@@ -121,33 +125,33 @@
 
 ### Feat: enforced Ponytail review gate
 
-- A job counts as accepted only when the Brief's `review.md` says `Verdict: Ship.` for the current code (`.duaer/hooks/review-gate.mjs`); a `docs-only` verify waiver skips it
-- `duaer check` / `duaer job` apply the gate to the active job
-- `duaer init` / `update` install the Ponytail skills under `.claude`, `.cursor` and `.agents`, and merge a Claude Code `Stop` hook and a Cursor `stop` hook that send an unreviewed accept back to the agent; existing hook entries are kept
+- A job counts as accepted only when the Brief's `review.md` says `Verdict: Ship.` for the current code (`.norm/hooks/review-gate.mjs`); a `docs-only` verify waiver skips it
+- `norm check` / `norm job` apply the gate to the active job
+- `norm init` / `update` install the Ponytail skills under `.claude`, `.cursor` and `.agents`, and merge a Claude Code `Stop` hook and a Cursor `stop` hook that send an unreviewed accept back to the agent; existing hook entries are kept
 - FDE task pools add a code-review task before the accept stamp; the desk reopens an accept that fails review, nudges the regression lane, and after 2 failing rounds shows that a human must decide
 - The deliverables page shows the code review
-- Rules, `AGENTS.md` and the `duaer-do` skill tell employees to code the Ponytail way and run `ponytail-review` before accept
+- Rules, `AGENTS.md` and the `norm-do` skill tell employees to code the Ponytail way and run `ponytail-review` before accept
 
 ## 0.27.7 — 2026-10-24
 
-### Fix: init omits duaer-spec job progress
+### Fix: init omits norm job progress
 
-- `duaer init` installs the method skeleton and an empty `.duaer/specs/` for the adopting project's own jobs
-- The published package omits `.duaer/specs/` and `.duaer/active-job.json`
+- `norm init` installs the method skeleton and an empty `.norm/specs/` for the adopting project's own jobs
+- The published package omits `.norm/specs/` and `.norm/active-job.json`
 - An adopting project's existing specs and `active-job.json` stay in place on update
 
 ## 0.27.6 — 2026-10-23
 
 ### Fix: init installs packaged Claude skills
 
-- `duaer init` and `duaer update` copy `.claude/skills/ponytail` and `.claude/skills/ponytail-review` into the target project
+- `norm init` and `norm update` copy `.claude/skills/ponytail` and `.claude/skills/ponytail-review` into the target project
 
 ## 0.27.5 — 2026-10-23
 
 ### Feat: Ponytail skills for Claude sessions in this repo
 
 - Add `.claude/skills/ponytail` and `.claude/skills/ponytail-review` (MIT, upstream texts)
-- A Candex or Claude Code session started in duaer-spec can load these skills
+- A Candex or Claude Code session started in norm can load these skills
 - Hooks and the token-cost band are not included
 
 ## 0.27.4 — 2026-10-19
@@ -334,7 +338,7 @@
 
 ### Fix: npm provenance repository URL after GitHub move
 
-- `package.json` repository / bugs / homepage point at `Duaer/duaer-spec`
+- `package.json` repository / bugs / homepage point at `fujiezee/norm`
   so Trusted Publishing provenance matches the Actions OIDC subject
 
 
@@ -358,8 +362,8 @@
 
 ### Fix: rename product surface 台面 → 控制台
 
-- User-facing Chinese copy uses **控制台** (brand: **Duaer 控制台**)
-- English parallel uses **console** (**Duaer console**) instead of desk
+- User-facing Chinese copy uses **控制台** (brand: **Norm 控制台**)
+- English parallel uses **console** (**Norm console**) instead of desk
 - DOM ids / `deskKind` / `live-desk.md` path unchanged
 
 ### Docs: Cursor + Claude Code primary; no professional workflow required
@@ -415,7 +419,7 @@
 - One control shows the active project (or “no project”) and opens the project drawer
 - Same control on the dispatch-center top nav
 
-### Feat: bug dispatch path on Duaer desk
+### Feat: bug dispatch path on Norm desk
 
 - Chat「我要修一个 bug」sets defect card; default skip architecture; short task pool
 - Kickoff uses `fix/` from develop (optional hotfix from `main`)
@@ -468,7 +472,7 @@
 
 ### Fix: FDE desk stays on port 8787 only
 
-- Agents must not spawn alternate desk ports; LaunchAgent uses `DUAER_LIVE_NO_BROWSER`
+- Agents must not spawn alternate desk ports; LaunchAgent uses `NORM_LIVE_NO_BROWSER`
 - Occupied 8787 prints reuse/kickstart hint instead of inviting another port
 
 ### Fix: dispatch graph Archify edge spacing
@@ -489,17 +493,17 @@
 
 ### Feat: all durable live desk state in SQLite
 
-- Config, repos, live jobs, and project sessions live in `~/.duaer/live/desk.sqlite`
+- Config, repos, live jobs, and project sessions live in `~/.norm/live/desk.sqlite`
 - Legacy `config.json` / `repos.json` / `jobs/*` / `project-chats/*.json` import on open
 - Schema version 2; later releases migrate on open
 - `architecture/` HTML stays a regenerable disk cache
-- Live data is per-machine only — never packaged with duaer-spec
+- Live data is per-machine only — never packaged with norm
 
 ### Feat: desk project sessions in SQLite
 
-- Project desk sessions live in `~/.duaer/live/desk.sqlite` (Node built-in `node:sqlite`)
+- Project desk sessions live in `~/.norm/live/desk.sqlite` (Node built-in `node:sqlite`)
 - Existing `project-chats/*.json` import automatically on first desk open; JSON files are kept
-- Schema is versioned; later duaer-spec releases run migrations on open
+- Schema is versioned; later norm releases run migrations on open
 - Requires Node `>=22.5.0`
 
 ### Fix: new project no longer keeps the previous 派工进度
@@ -529,7 +533,7 @@
 
 ### Feat: desk machine verify gate
 
-- Before delivery can stay `accepted`, the desk runs `.duaer/memory/verify.json` in the worktree
+- Before delivery can stay `accepted`, the desk runs `.norm/memory/verify.json` in the worktree
 - A failing or missing contract reopens `accepted` and records command, exit code, and output tail
 - The all-tasks-done stamp-accept nudge is removed; `update` keeps an existing product `verify.json`
 
@@ -598,7 +602,7 @@
 
 ### Feat: atomic verifiable tasks with monitorable progress
 
-- Constitution + duaer-do / duaer-tasks: decompose to one independently
+- Constitution + norm-do / norm-tasks: decompose to one independently
   verifiable atom per checkbox; progress only via `- [ ]` / `- [x]`
 - Kickoff task pool and preview graph split multi-line acceptance into
   one task per criterion so FDE can monitor and release waves
@@ -651,7 +655,7 @@
 
 - Kickoff / wave / continue / revise prompts forbid `Job not accepted yet` as a final handoff
 - When all `tasks.md` boxes are checked but delivery is still open, status poll nudges stamp accept once
-- `duaer-do`: live-dispatch jobs must stamp accepted before stopping
+- `norm-do`: live-dispatch jobs must stamp accepted before stopping
 
 ## 0.20.0 — 2026-09-19
 
@@ -660,7 +664,7 @@
 - 产品父目录 is read-only; **选择…** opens the native folder picker and saves
 - **清除** empties `projectsRoot`; cancel leaves the previous path
 
-### Fix: `duaer live` opens without model gate
+### Fix: `norm live` opens without model gate
 
 - Desk starts and opens the browser even when no model is configured
 - Settings guides model setup instead of blocking launch
@@ -767,8 +771,8 @@
 
 ### Fix: brand acronym FED → FDE
 
-- Correct desk brand to **Duaer-spec FDE** (Field Development Environment / 现场开发)
-- Rename brand SVG to `docs/assets/duaer-spec-fde.svg`
+- Correct desk brand to **Norm FDE** (Field Development Environment / 现场开发)
+- Rename brand SVG to `docs/assets/norm-fde.svg`
 
 ### Feat: compact settings with host tutorials
 
@@ -836,9 +840,9 @@
 - 「再改一版」shows the real failure reason (not only generic 启动失败)
 - Defer right-panel chrome until after kickoff; stop status-poll focus steal
 
-### Docs: Duaer-spec FED brand mark
+### Docs: Norm FED brand mark
 
-- README (EN/ZH) open with the desk top-left brand SVG (`docs/assets/duaer-spec-fed.svg`)
+- README (EN/ZH) open with the desk top-left brand SVG (`docs/assets/norm-fed.svg`)
 
 ## 0.18.0 — 2026-09-18
 
@@ -884,7 +888,7 @@
 ### Uniform header actions + GitHub stars
 
 - Top-right controls share one button chrome (Projects / Settings / language / GitHub)
-- GitHub opens `fujiezee/duaer-spec`; star count via cached `/api/github`
+- GitHub opens `fujiezee/norm`; star count via cached `/api/github`
 
 ### Remove beginner slogan
 
@@ -925,7 +929,7 @@
 
 ### Persist project chat across refresh
 
-- Desk messages are stored per project under `~/.duaer/live/project-chats/`
+- Desk messages are stored per project under `~/.norm/live/project-chats/`
 - Refresh / re-select restores the conversation; empty projects still auto-kickoff
 
 ### Dispatch shows current project only
@@ -954,7 +958,7 @@
 - Drawer: create/open project (parent folder + name), list projects, chats under
   the current project (file store — no SQLite)
 - Confirm stamps `projectPath`; dispatch defaults to the active project
-- `activeProjectPath` persisted in `~/.duaer/live/config.json`
+- `activeProjectPath` persisted in `~/.norm/live/config.json`
 
 ### Deploy target choice + fine tasks + self-update bootstrap
 
@@ -963,8 +967,8 @@
 - Cloudflare choice encodes Workers/Pages coding constraints
 - Task checklists: no hard max (was effectively capped); one acceptance line
   → one independently acceptable task
-- Upgrade hint prefers `npm i -g duaer-spec@latest` (old CLIs lack
-  `self-update`); `duaer upgrade` alias added
+- Upgrade hint prefers `npm i -g @fujiezee/norm@latest` (old CLIs lack
+  `self-update`); `norm upgrade` alias added
 
 ### Result versions + 查看结果
 
@@ -1007,7 +1011,7 @@
 - Worker CLIs (Cursor Agent / Claude Code / DeepSeek): version on `/api/agents`;
   every 10 days auto-check and best-effort upgrade (live start + before launch)
   via a **detached** `live-tooling --refresh-clis` child (does not block the desk);
-  stamp `~/.duaer/cli-tools-check.json`; opt-out `DUAER_NO_CLI_UPGRADE=1`
+  stamp `~/.norm/cli-tools-check.json`; opt-out `NORM_NO_CLI_UPGRADE=1`
 
 ### Beginner slogan
 
@@ -1077,12 +1081,12 @@
 - Chat and progress empty states; history drawer opaque plate surface
 - Readable install/code chip surfaces on dark; selection + thin scrollbars
 
-### Duaer-spec FED brand
+### Norm FED brand
 
-- Correct product name to **Duaer-spec FED** (was briefly labeled Duaer FED)
-- Live desk user-facing name is **Duaer-spec FED** (Field Engineering Desk);
+- Correct product name to **Norm FED**
+- Live desk user-facing name is **Norm FED** (Field Engineering Desk);
   Chinese locale keeps the secondary on-site desk mark
-- README, CLI help/banner, and agent prompts use Duaer-spec FED; `duaer live`
+- README, CLI help/banner, and agent prompts use Norm FED; `norm live`
   command path unchanged
 
 ### Detailed coding progress
@@ -1112,7 +1116,7 @@
 
 ### Norms → satisfactory delivery
 
-- Positioning: README / DUADER / npm description lead with checkable Briefs that
+- Positioning: README / NORM / npm description lead with checkable Briefs that
   yield satisfactory delivery (not phase/skill operation)
 - Stricter confirm/revise validate gate: vague acceptance (e.g. “looks better”)
   fails locally; checkable outcomes required
@@ -1154,7 +1158,7 @@
 ### Live desk L3 smoke
 
 - `npm run test:live` — automated desk shell + `/api/validate` / `/api/validate/fix` with mock LLM
-- Documented in `.duaer/memory/testing.md`, README EN/ZH; CI runs on push/PR to develop/main
+- Documented in `.norm/memory/testing.md`, README EN/ZH; CI runs on push/PR to develop/main
 
 ## 0.14.0 — 2026-09-17
 
@@ -1202,11 +1206,11 @@
 - Preview stays available during revise (keeps `delivery.preview` / artifact)
 - Same worktree reuses one Terminal runner; follow-up tasks enqueue instead of opening new windows
 
-### Init Duaer in the chosen product directory
+### Init Norm in the chosen product directory
 
 - Live browse / `repo add` / dispatch use the **exact** folder the user picked (no silent switch to a single child git repo)
-- Missing Duaer → run `duaer init --here` in that folder and again inside the new worktree
-- Agent prompt: work only in the dispatched worktree; do not hunt other repos for Duaer
+- Missing Norm → run `norm init --here` in that folder and again inside the new worktree
+- Agent prompt: work only in the dispatched worktree; do not hunt other repos for Norm
 
 ### Revise card stays visible after dispatch
 
@@ -1216,20 +1220,20 @@
 
 ### CLI update check + self-update
 
-- Shared npm latest check (24h cache under `~/.duaer/`; `DUAER_NO_UPDATE_CHECK=1` skips)
-- `duaer self-update` runs `npm i -g duaer-spec@latest` (prompt-only by default — no silent install)
+- Shared npm latest check (24h cache under `~/.norm/`; `NORM_NO_UPDATE_CHECK=1` skips)
+- `norm self-update` runs `npm i -g @fujiezee/norm@latest` (prompt-only by default — no silent install)
 - Common commands and live desk print a one-line upgrade hint when outdated
 - Live `/api/health` exposes `update.*`; UI shows a short notice
-- Docs: global CLI vs product-repo `npx duaer-spec update`
+- Docs: global CLI vs product-repo `npx @fujiezee/norm update`
 
 ### Fix stuck revise UI
 
 - Entering revise auto-starts left-chat questions; remove fake loading label
 - Revise panel shows a **Dispatch again** CTA when the revise card is ready
 
-### Start command prefix `Duaer`
+### Start command prefix `Norm`
 
-- Live desk start command / agent prompt prefix is `Duaer` (legacy `Agent` rewritten)
+- Live desk start command / agent prompt prefix is `Norm` (legacy `Agent` rewritten)
 
 ### Auto-fix on accept failure
 
@@ -1250,7 +1254,7 @@
 
 ### Deploy via GitHub CLI
 
-- When a product job needs hosting / a public URL, default to `gh` + GitHub Actions (Pages template: `.duaer/templates/deploy-github-pages.yml`)
+- When a product job needs hosting / a public URL, default to `gh` + GitHub Actions (Pages template: `.norm/templates/deploy-github-pages.yml`)
 - Live dispatch detects deploy intent and adds task + agent prompt rules
 - Docs: `docs/agent/deploy-github.md`; AGENTS immutable rule
 
@@ -1263,9 +1267,9 @@
 
 ### Live desk → product dispatch (closed loop)
 
-- Confirm + auto-accept, then pick a product repo (browse / scan / recent) and create `.worktree/feat-*` with Brief under that worktree’s `.duaer/specs/`
+- Confirm + auto-accept, then pick a product repo (browse / scan / recent) and create `.worktree/feat-*` with Brief under that worktree’s `.norm/specs/`
 - Non-git folders: auto `git init -b develop`; repos without develop/main/master: auto-create local `develop`
-- Launchers are **CLI only**: Cursor Agent and Claude Code — open Terminal and run `agent` / `cursor agent` or `claude` with the start command (prefix `Duaer`)
+- Launchers are **CLI only**: Cursor Agent and Claude Code — open Terminal and run `agent` / `cursor agent` or `claude` with the start command (prefix `Norm`)
 - Missing Cursor CLI shows install: `curl https://cursor.com/install -fsS | bash`
 - Progress: poll product Brief `tasks.md` checkboxes; optional agent-launch.log tail
 - On `delivery.json` accepted: show **View product** from `preview.url` (or auto-detect `index.html`); serve worktree files at `/api/artifact/<jobId>/…`
@@ -1284,11 +1288,11 @@
 ### Live repo pick
 
 - Dispatch: system folder picker, scan common dirs, filterable list
-- `duaer live repo add [path]` remembers a product repo (default cwd)
+- `norm live repo add [path]` remembers a product repo (default cwd)
 
 ### Live dispatch
 
-- After confirm + auto-accept: pick a product repo, create `.worktree/feat-*`, write Brief under that worktree’s `.duaer/specs/`
+- After confirm + auto-accept: pick a product repo, create `.worktree/feat-*`, write Brief under that worktree’s `.norm/specs/`
 - Remembers recent repos; polls `delivery.json` status; opens `cursor`/`code` when available
 
 ### Live streaming chat
@@ -1307,32 +1311,32 @@
 ### Live model presets
 
 - Setup UI / CLI presets: **DeepSeek** (`https://api.deepseek.com` + `deepseek-flash`), OpenAI, custom
-- `duaer live config --provider deepseek --api-key …`
+- `norm live config --provider deepseek --api-key …`
 - DeepSeek chat calls disable thinking mode for reliable JSON replies
 
 ## 0.10.0 — 2026-09-15
 
 ### Live Dev Web
 
-- `duaer live` opens a local page in an **isolated** workspace (`~/.duaer/live`)
-- Requires model config: `duaer live config --base-url … --api-key … --model …`
-- Dialogue uses OpenAI-compatible chat; confirm writes Briefs under `~/.duaer/live/jobs/`
+- `norm live` opens a local page in an **isolated** workspace (`~/.norm/live`)
+- Requires model config: `norm live config --base-url … --api-key … --model …`
+- Dialogue uses OpenAI-compatible chat; confirm writes Briefs under `~/.norm/live/jobs/`
   (does **not** write into the user's product repository)
 - Static UI under `web/live-dev/`
 
 ### Understand gate
 
-- `duaer-do` requires **Understand** before Work: restate goal / scope /
+- `norm-do` requires **Understand** before Work: restate goal / scope /
   acceptance; vague asks wait for human confirm (≤3 blocking questions)
-- DUADER / AGENTS / Cursor + Claude always-on rules mention the gate
-- `duaer-clarify` remains the deep Spec clarifier; Understand is the front door
+- NORM / AGENTS / Cursor + Claude always-on rules mention the gate
+- `norm-clarify` remains the deep Spec clarifier; Understand is the front door
 - E2E-006 updated
 
 ### Verification gate
 
-- `.duaer/memory/testing.md` is an actionable risk-based verification contract
+- `.norm/memory/testing.md` is an actionable risk-based verification contract
 - Agents must run required levels before accept / merge to `develop` (no blanket E2E ban)
-- `duaer-do` / `duaer-tasks` / `duaer-converge` / `duaer-implement` default to verification
+- `norm-do` / `norm-tasks` / `norm-converge` / `norm-implement` default to verification
 - Optional `delivery.json.verification` evidence on accept
 - ADR-001; E2E-017–020; ops docs and always-on rules updated
 
@@ -1352,7 +1356,7 @@
 
 ### Codex host
 
-- Mirror `duaer-*` skills to `.agents/skills/` (Codex discovery path)
+- Mirror `norm-*` skills to `.agents/skills/` (Codex discovery path)
 - `AGENTS.md` always-on section names the Codex / Cursor / Claude skill roots
 - Cursor and Claude Code installs unchanged
 
@@ -1361,15 +1365,15 @@
 ### Claude Code host
 
 - `init` / `update` install **both** Cursor and Claude Code surfaces
-- Claude: `CLAUDE.md`, `.claude/rules/*.md`, `.claude/skills/duaer-*` (mirrored)
-- Cursor: `.cursor/rules/*.mdc`, `.cursor/skills/duaer-*` (unchanged)
+- Claude: `CLAUDE.md`, `.claude/rules/*.md`, `.claude/skills/norm-*` (mirrored)
+- Cursor: `.cursor/rules/*.mdc`, `.cursor/skills/norm-*` (unchanged)
 
 ## 0.6.4 — 2026-09-15
 
 ### Worktree ≠ Brief folder name
 
 - Clarify two layers: `.worktree/feat-<name>/` (full checkout) vs
-  `.duaer/specs/<nnn-slug>/` (Brief)
+  `.norm/specs/<nnn-slug>/` (Brief)
 - Forbid naming the worktree after the Brief slug (avoids
   `.worktree/002-x/.../specs/002-x/` double naming)
 
@@ -1377,7 +1381,7 @@
 
 ### Docs: update path in installed guides
 
-- `DUADER.md` and `docs/agent/branching-and-release.md` document `npx duaer-spec update`
+- `NORM.md` and `docs/agent/branching-and-release.md` document `npx @fujiezee/norm update`
 - Add `README.zh-CN.md` (install / update / branches)
 - ADOPT clarifies: do not use `init --force` for everyday refresh
 
@@ -1385,15 +1389,15 @@
 
 ### Simple update
 
-- `npx duaer-spec update` refreshes an existing install (no `--force` flags to remember)
-- Remembers prior init mode from `.duaer/duaer-init.json`
+- `npx @fujiezee/norm update` refreshes an existing install (no `--force` flags to remember)
+- Remembers prior init mode from `.norm/norm-init.json`
 - README / ADOPT: install + update are each one line
 
 ## 0.6.1 — 2026-09-15
 
 ### Worktree → develop service handoff
 
-- `.duaer/handoff.json` + `duaer handoff [--run]`
+- `.norm/handoff.json` + `norm handoff [--run]`
 - Mandatory restart on develop after worktree remove
 
 ## 0.6.0 — 2026-09-15

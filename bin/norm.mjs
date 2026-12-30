@@ -678,7 +678,7 @@ function reportLegacyMigration(target) {
   if (!existsSync(target)) return
   const moved = migrateLegacyRepo(target)
   if (!moved.length) return
-  console.log('Renamed duaer-spec install to Norm:')
+  console.log('Moved an older install to the current layout:')
   for (const line of moved) console.log(`  ${line}`)
   console.log('')
 }

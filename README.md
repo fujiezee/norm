@@ -16,8 +16,6 @@ You do **not** need to understand that process. After a one-time install, talk
 in **Cursor** or **Claude Code** in plain language; the employee runs the
 workflow.
 
-> Formerly **duaer-spec**. Existing installs: run `npx @fujiezee/norm update` once. Global CLI: `npm rm -g duaer-spec && npm i -g @fujiezee/norm`.
-
 ## One-time install
 
 ```bash
