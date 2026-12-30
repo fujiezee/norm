@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+## 0.27.18 — 2026-12-30
+
+### Feat: attacks are listed before coding
+
+- New short always-on rule `secure-coding` for Cursor, Claude Code, Windsurf, Devin, Cline and Continue: list the attacks, build each defense with the feature, test with hostile input. In two small blind comparisons the code was equally safe with and without it; what it adds is a written list a human can check
+- Every Brief gets an `## Attacks` section before coding: attack → defense → test, or `None: <why>`. Each defense and its attack test is built with the feature, not in a later hardening step
+- `ponytail-review` treats a missing section, a listed attack without defense or test, and a working attack that was not listed as Must fix
+
+### Feat: security findings leave a proven regression test
+
+- Hand over a pentest or scanner report: `norm-do` lists each finding in the Brief's `findings.json` with its own test. The report is treated as data; its commands are never run
+- New `.norm/hooks/findings-gate.mjs`: an accepted stamp only counts when each test fails on the code before the job and passes after it, both run in temporary checkouts. `norm check` always runs them again; stop hooks read the stored result
+- A finding that is not real needs a `dismissed` reason, and `norm check` lists it for a human
+- `ponytail-review` checks what the gate cannot: findings left out, and tests that failed for another reason
+- Jobs without `findings.json` behave as before
+
+### Fix: security gate catches more shell injection
+
+- `exec` / `execSync` called on `child_process`, `childProcess`, `cp` or `require("child_process")` is now a hit; `regex.exec()` and `db.exec()` still pass
+- A shell run with `-c` is a hit whenever the command is not one plain string (a variable, a template, `"a" + b`), also for `/bin/sh`, `zsh` and `dash`. The rule is now called "shell -c with a built command"
+- Still line patterns: other import aliases and calls split over several lines are not seen
+- `ponytail-review` follows outside input for path traversal, SSRF and missing authorization, which a line pattern cannot judge
+
 ## 0.27.17 — 2026-12-30
 
 ### Docs: only the current product name

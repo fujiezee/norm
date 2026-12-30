@@ -117,7 +117,7 @@ test("init ignores gate result caches once", () => {
       assert.equal(r.status, 0, r.stderr);
     }
     const lines = fs.readFileSync(path.join(dir, ".gitignore"), "utf8").split("\n");
-    for (const line of [".worktree/", ".norm/specs/*/verify-gate.json", ".norm/specs/*/pr-gate.json"]) {
+    for (const line of [".worktree/", ".norm/specs/*/verify-gate.json", ".norm/specs/*/findings-gate.json", ".norm/specs/*/pr-gate.json"]) {
       assert.equal(lines.filter((l) => l === line).length, 1, line);
     }
     git(dir, "add", "-A");

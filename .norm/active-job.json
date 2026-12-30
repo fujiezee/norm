@@ -1,5 +1,5 @@
 {
-  "feature": "329-drop-former-name",
-  "branch": "fix/drop-former-name",
-  "worktree": ".worktree/fix-drop-former-name"
+  "feature": "333-slim-secure-coding",
+  "branch": "fix/slim-secure-coding",
+  "worktree": ".worktree/fix-slim-secure-coding"
 }

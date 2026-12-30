@@ -56,6 +56,7 @@ After install, these are the capabilities you actually use:
 
 - **You talk; it runs the process.** No slash commands, no “you must run Spec phases.”
 - **Clarify before coding.** It turns your ask into: what to build, what not to build, how we know it’s done.
+- **Attacks written down first.** Before coding, the Brief lists how the change could be attacked, with the defense and the test for each, so you can check what was considered.
 - **Done means accepted.** It only claims finished when acceptance checks out — not when code merely exists.
 - **Reviewed before done.** It codes the Ponytail way (smallest complete change) and runs a Ponytail review of its own diff before accept. If it skips that, `norm check` keeps the job open, and in Claude Code a stop hook sends it back.
 - **Optional PR mode.** Turn on `.norm/memory/pr.json` and every job merges through a GitHub PR: CI failures go back to the employee, and the PR auto-merges when green.
@@ -79,7 +80,12 @@ gates work whenever Claude Code or Cursor runs the Norm rules.
    and never trusts the stored result. The commands committed on the
    integration branch win, so a job cannot weaken them. Docs-only repos set
    `{ "waiver": "docs-only" }` explicitly.
-3. **Code review.** Employees code the Ponytail way (smallest complete
+3. **Security findings (only when a job has them).** Hand over a pentest or
+   scanner report and the employee lists each finding in the Brief's
+   `findings.json` with its own test. Norm runs that test on the code before
+   the fix (it must fail) and after it (it must pass). A finding dismissed as
+   not real needs a reason and is listed for a human.
+4. **Code review.** Employees code the Ponytail way (smallest complete
    change). Before accept they run `ponytail-review` on the job diff and save
    `review.md` in the Brief. Only `Verdict: Ship.` for the current code
    passes; Must fix items go back as tasks, at most 2 rounds. `norm init`
@@ -88,7 +94,7 @@ gates work whenever Claude Code or Cursor runs the Norm rules.
    placeholders, tests that cannot fail, acceptance edited to fit the work,
    new security allow-lines or `verify.json` changes are Must fix; every
    acceptance item of the Brief is checked; and an edge-case pass runs.
-4. **PR mode (opt-in).** With `.norm/memory/pr.json` set to
+5. **PR mode (opt-in).** With `.norm/memory/pr.json` set to
    `{ "enabled": true, "base": "develop" }`, a job merges through a GitHub PR
    instead of a local merge: push → `gh pr create` → CI → failures and
    Request changes go back to the employee as tasks (at most 3 CI rounds) →

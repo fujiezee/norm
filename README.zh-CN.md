@@ -22,6 +22,7 @@
 - **先谈清楚再动手。** 它会把你的想法整理成：要做什么、不做什么、怎样算做完。
 - **做完才算完。** 对照验收通过才会说「交付好了」；半成品不会假装完成。
 - **先评审再交付。** 按 Ponytail 方式写代码（最小的完整改动），验收前对自己的改动跑一次 Ponytail 评审；想跳过的话，`norm check` 不会放行；在 Claude Code 里收尾钩子还会把它拦回去。
+- **先写下会被怎么攻击。** 动手前，Brief 里列出这个改动可能受到的攻击，以及各自的防御和测试，你可以直接检查考虑了哪些。
 - **可选 PR 模式。** 打开 `.norm/memory/pr.json` 后，每个任务都走 GitHub PR：CI 失败退回给数字员工修，全绿后自动合并。
 - **支持 Cursor 与 Claude Code。** 装一次后直接在里面说话，不必学专业交付流程。（其它编辑器可选适配见 [`ADOPT.md`](ADOPT.md)。）
 
@@ -31,8 +32,9 @@
 
 1. **安全检查。** 本次新增的行里不能有提交进去的密钥或高风险代码（`node .norm/hooks/security-gate.mjs`；查整个仓库用 `norm security --all`）。确认安全的行可以加 `security-scan: allow <理由>` 保留，每一处都会列出来给人确认。只有提交在集成分支上的改动才能关掉这道闸门。
 2. **测试。** `.norm/memory/verify.json` 里的命令要在当前提交上跑通。`norm check` 或 `node .norm/hooks/verify-gate.mjs` 会去跑并记下结果，收尾钩子只读结果；`norm check` 每次都重新跑，不信任记下的结果。以集成分支上已提交的命令为准，任务分支改不弱。纯文档仓库要显式写 `{ "waiver": "docs-only" }`。
-3. **代码评审。** 数字员工按 Ponytail 方式写代码（最小的完整改动）。验收前对本次改动跑 `ponytail-review`，结果存为 Brief 里的 `review.md`。只有针对当前代码的 `Verdict: Ship.` 才放行；Must fix 退回成任务，最多 2 轮。`norm init` 会为 Claude Code、Cursor、Codex 装好 Ponytail skill。Norm 在上游原文后面加了几项检查：删掉或改弱测试、留占位代码、写永远不会失败的测试、改验收条件迁就已做的东西、新加安全放行注释或改 `verify.json`，都算 Must fix；逐条核对 Brief 的验收标准；再从边界情况过一遍。
-4. **PR 模式（可选开启）。** 把 `.norm/memory/pr.json` 设为 `{ "enabled": true, "base": "develop" }` 后，任务不再本地合并，而是走 GitHub PR：push → `gh pr create` → CI → 失败和 Request changes 退回给数字员工改（CI 最多 3 轮）→ 全绿后自动合并。PR 合并了才算「已交付」。需要先登录 `gh`。打开这个开关，就等于授权 push 本次任务的分支并合并它的 PR。
+3. **安全漏洞（任务里有才查）。** 把渗透测试或扫描报告交给数字员工，它会把每个漏洞连同各自的测试写进 Brief 的 `findings.json`。Norm 会实际跑这个测试：修复前的代码上必须失败，修复后必须通过。判断为误报的要写明理由，并列出来给人确认。
+4. **代码评审。** 数字员工按 Ponytail 方式写代码（最小的完整改动）。验收前对本次改动跑 `ponytail-review`，结果存为 Brief 里的 `review.md`。只有针对当前代码的 `Verdict: Ship.` 才放行；Must fix 退回成任务，最多 2 轮。`norm init` 会为 Claude Code、Cursor、Codex 装好 Ponytail skill。Norm 在上游原文后面加了几项检查：删掉或改弱测试、留占位代码、写永远不会失败的测试、改验收条件迁就已做的东西、新加安全放行注释或改 `verify.json`，都算 Must fix；逐条核对 Brief 的验收标准；再从边界情况过一遍。
+5. **PR 模式（可选开启）。** 把 `.norm/memory/pr.json` 设为 `{ "enabled": true, "base": "develop" }` 后，任务不再本地合并，而是走 GitHub PR：push → `gh pr create` → CI → 失败和 Request changes 退回给数字员工改（CI 最多 3 轮）→ 全绿后自动合并。PR 合并了才算「已交付」。需要先登录 `gh`。打开这个开关，就等于授权 push 本次任务的分支并合并它的 PR。
 
 界面设计（可选）：任务会改界面外观或交互时，数字员工会用开源的 [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) skill（装了才用）。它先读 `design-system/<项目>/MASTER.md`；新页面、新产品还没有设计规范时，先把生成的规范给你看，你确认了才保存。评审前按它的清单检查无障碍、触控交互和性能，结果写进 `review.md`，这一步不拦验收。Norm 不自带它，每台机器装一次（需要 Python 3），在 Claude Code 里：`/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill`，再 `/plugin install ui-ux-pro-max@ui-ux-pro-max-skill`。前端仓库没装时，`norm check --workplace` 会提醒。
 

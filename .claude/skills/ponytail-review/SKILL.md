@@ -131,6 +131,33 @@ trying to break it: empty or missing input, two runs at the same time, a
 failure halfway through (what is left behind?), a retry, and a command that
 fails but exits `0`.
 
+**Attacks planned before coding.** The Brief needs an `## Attacks` section
+(attack → defense → test, or `None: <why>`). Each of these is a **Must fix**:
+- The section is missing, or says `None` while the change takes outside input
+  or touches login, permissions, money, secrets or personal data.
+- A listed attack has no defense in the code, or no test that sends it.
+- An attack that fits this change is not listed and works.
+
+**Attack paths.** The security gate matches single lines, so it cannot see
+these. When the change takes input from outside, follow that input:
+- Path traversal: input joined into a file path can leave the intended
+  folder (`../`, an absolute path, a symlink).
+- SSRF (the server is made to fetch an address the attacker picks): input
+  sets a URL or host that the server requests, including through a redirect.
+- Missing authorization: a route or action that does not check who is
+  calling, or that takes an id without checking that the caller may use it.
+
+**Security findings.** When the Brief has `findings.json`, each of these is a
+**Must fix**:
+- A finding from the report is missing in the file, or its `dismissed` reason
+  does not hold against the code.
+- The test fails before the fix for another reason than the problem (a missing
+  import, file or package). Run `node .norm/hooks/findings-gate.mjs` and read
+  the output.
+- The `verify.json` commands do not run the test, so nothing guards the fix
+  after the merge.
+- The file or the test holds a target address, a credential or raw evidence.
+
 **Severity.**
 - A bug you confirmed stays a **Must fix**; never move it down to make the
   verdict pass.

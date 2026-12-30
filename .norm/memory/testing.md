@@ -120,6 +120,22 @@ reading `review.md`.
 Dependency audit (`npm audit --audit-level=high`) joins SEC when the package
 gains its first dependency; today it has none and no lockfile.
 
+## Security findings (`findings.json`)
+
+A Brief that fixes findings from a pentest, a scanner or a person lists them in
+`findings.json` (format: header of `.norm/hooks/findings-gate.mjs`). The
+accepted stamp then only counts when each finding's test passes on the job's
+commit and fails on the code before the job. The gate runs both in temporary
+checkouts; `norm check` always runs them again, stop hooks read the stored
+result. Installed packages (`node_modules`, `.venv`, `venv`, `vendor` at the
+repo root) are linked in; a test that needs other uncommitted files or a build
+step must create them in its own command. Outside a git checkout there is no
+earlier code, so the gate is skipped.
+
+What it cannot judge: why the test failed before the fix, and whether a finding
+was left out. The review checks both, and `norm check` lists every dismissed
+finding for a human.
+
 ## Adopter profiles
 
 Thick product examples (e.g. `examples/dianwu-flow/testing.md`) may add L5+
