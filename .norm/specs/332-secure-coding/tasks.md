@@ -7,4 +7,4 @@
 - [x] T5 Review skill
 - [x] T6 README EN/ZH, CHANGELOG
 - [x] T7 `npm test` and `npm run security` pass
-- [ ] T8 Review Ship and stamp
+- [x] T8 Review Ship and stamp
