@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-30T09:04:43Z",
+  "summary": "findings.json plus findings-gate.mjs: every security finding needs a test proven to fail before the fix and pass after it.",
+  "verification": {
+    "commands": ["npm test", "npm run security", "manual linked-worktree trial"],
+    "result": "51 pass; scan clean; trial pass. Review Round 1 Ship. security-review skill could not start; diff reviewed by hand."
+  }
+}

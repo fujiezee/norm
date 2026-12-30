@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Delivery gate. A job stamped accepted only counts when its added lines pass
- * security-gate.mjs, its verify commands pass (verify-gate.mjs), the Brief's
+ * security-gate.mjs, its verify commands pass (verify-gate.mjs), every security
+ * finding in the Brief has a proven test (findings-gate.mjs), the Brief's
  * review.md says `Verdict: Ship.` for the current code and, in PR mode
  * (pr-gate.mjs), its PR is merged. Shared by `norm check` / `norm job` and
  * the agent stop hooks:
@@ -15,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { findingsInstructions, findingsPasses, findingsStatus } from "./findings-gate.mjs";
 import { prInstructions, prPasses, prReason, prStatus, readPrConfig } from "./pr-gate.mjs";
 import { securityInstructions, securityPasses, securityReason, securityStatus } from "./security-gate.mjs";
 import { resolveVerifyContract, verifyInstructions, verifyPasses, verifyReason, verifyStatus } from "./verify-gate.mjs";
@@ -126,7 +128,7 @@ export function reviewInstructions(featureDir, status) {
 
 /**
  * Everything an accepted stamp needs: no risky lines added, verify commands
- * passing on this commit, a passing review, then (PR mode) a merged PR.
+ * passing on this commit, findings proven, a passing review, then (PR mode) a merged PR.
  * `run` lets the verify commands run now (CLI); hooks only read the stored result.
  * `stuck` = a human must decide, so hooks stop pushing.
  * @returns {{ ok: boolean, stuck?: boolean, reason?: string, instructions?: string }}
@@ -144,6 +146,10 @@ export function jobGate(featureDir, repoRoot, { branch = "", run = false } = {})
   const verify = verifyStatus(featureDir, repoRoot, { run, branch });
   if (!verifyPasses(verify)) {
     return { ok: false, reason: verifyReason(verify), instructions: verifyInstructions(verify) };
+  }
+  const findings = findingsStatus(featureDir, repoRoot, { run, branch });
+  if (!findingsPasses(findings)) {
+    return { ok: false, reason: findings.reason, instructions: findingsInstructions(findings) };
   }
   const review = reviewStatus(featureDir, repoRoot, { branch });
   if (!reviewPasses(review)) {

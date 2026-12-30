@@ -27,6 +27,7 @@ import {
   maybePrintUpdateHint,
   runSelfUpdate,
 } from './update-check.mjs'
+import { dismissedLines, findingsStatus } from '../.norm/hooks/findings-gate.mjs'
 import { jobGate } from '../.norm/hooks/review-gate.mjs'
 import { allowedLines, runSecurityCli, securityStatus } from '../.norm/hooks/security-gate.mjs'
 import { migrateLegacyRepo } from './legacy-names.mjs'
@@ -326,7 +327,7 @@ function installReviewHooks(target) {
   })
 }
 
-const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/pr-gate.mjs', '.norm/hooks/security-gate.mjs', '.norm/hooks/verify-gate.mjs']
+const HOOK_FILES = ['.claude/settings.json', REVIEW_HOOK, '.norm/hooks/findings-gate.mjs', '.norm/hooks/pr-gate.mjs', '.norm/hooks/security-gate.mjs', '.norm/hooks/verify-gate.mjs']
 
 /**
  * Hook files that a request worktree would miss: not in git yet, or changed
@@ -575,6 +576,7 @@ This project uses **Norm**: coding agents are digital employees.
 const GITIGNORE_LINES = [
   ['.worktree/', '# Norm: mandatory request worktrees (do not commit)'],
   ['.norm/specs/*/verify-gate.json', '# Norm: gate result caches'],
+  ['.norm/specs/*/findings-gate.json', null],
   ['.norm/specs/*/pr-gate.json', null],
 ]
 
@@ -869,6 +871,7 @@ function checkWorkplace(target) {
     ['.claude/skills/ponytail/SKILL.md', 'method'],
     ['.claude/skills/ponytail-review/SKILL.md', 'method'],
     ['.norm/hooks/review-gate.mjs', 'method'],
+    ['.norm/hooks/findings-gate.mjs', 'method'],
     ['.norm/hooks/security-gate.mjs', 'method'],
     ['.norm/hooks/verify-gate.mjs', 'method'],
     ['.agents/skills/norm-do/SKILL.md', 'method'],
@@ -1010,6 +1013,10 @@ function cmdCheck(opts) {
   if (del) {
     delivery = checkDelivery(target, { allJobs: opts.allJobs, policy })
     for (const line of allowedLines(securityStatus(target))) console.log(`warn ${line}`)
+    if (delivery.active) {
+      const findings = findingsStatus(join(target, '.norm', 'specs', delivery.active.name), target)
+      for (const line of dismissedLines(findings)) console.log(`warn ${line}`)
+    }
   }
 
   let fail = false

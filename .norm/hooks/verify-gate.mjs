@@ -82,7 +82,7 @@ export function resolveVerifyContract(repoRoot) {
 }
 
 /** HEAD sha, or "" when there are uncommitted changes outside .norm (the result would not match a commit). */
-function cleanHead(repoRoot) {
+export function cleanHead(repoRoot) {
   const status = git(repoRoot, ["status", "--porcelain", "--", ".", ":(exclude).norm"]);
   if (status.status !== 0 || status.stdout.trim()) return "";
   return git(repoRoot, ["rev-parse", "HEAD"]).stdout.trim();
@@ -188,15 +188,18 @@ export function verifyInstructions(status) {
   return lines.join("\n");
 }
 
-function activeFeatureDir(repoRoot) {
+export function activeFeatureDir(repoRoot) {
   const active = readJson(path.join(repoRoot, ".norm", "active-job.json"));
-  return active?.feature ? path.join(repoRoot, ".norm", "specs", String(active.feature)) : "";
+  return {
+    featureDir: active?.feature ? path.join(repoRoot, ".norm", "specs", String(active.feature)) : "",
+    branch: String(active?.branch || ""),
+  };
 }
 
 // realpath: a symlinked or space-containing path must still run.
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const repoRoot = process.cwd();
-  const featureDir = activeFeatureDir(repoRoot);
+  const { featureDir } = activeFeatureDir(repoRoot);
   if (!featureDir) {
     console.log("verify: no active job (.norm/active-job.json)");
     process.exitCode = 1;

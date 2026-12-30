@@ -79,7 +79,12 @@ gates work whenever Claude Code or Cursor runs the Norm rules.
    and never trusts the stored result. The commands committed on the
    integration branch win, so a job cannot weaken them. Docs-only repos set
    `{ "waiver": "docs-only" }` explicitly.
-3. **Code review.** Employees code the Ponytail way (smallest complete
+3. **Security findings (only when a job has them).** Hand over a pentest or
+   scanner report and the employee lists each finding in the Brief's
+   `findings.json` with its own test. Norm runs that test on the code before
+   the fix (it must fail) and after it (it must pass). A finding dismissed as
+   not real needs a reason and is listed for a human.
+4. **Code review.** Employees code the Ponytail way (smallest complete
    change). Before accept they run `ponytail-review` on the job diff and save
    `review.md` in the Brief. Only `Verdict: Ship.` for the current code
    passes; Must fix items go back as tasks, at most 2 rounds. `norm init`
@@ -88,7 +93,7 @@ gates work whenever Claude Code or Cursor runs the Norm rules.
    placeholders, tests that cannot fail, acceptance edited to fit the work,
    new security allow-lines or `verify.json` changes are Must fix; every
    acceptance item of the Brief is checked; and an edge-case pass runs.
-4. **PR mode (opt-in).** With `.norm/memory/pr.json` set to
+5. **PR mode (opt-in).** With `.norm/memory/pr.json` set to
    `{ "enabled": true, "base": "develop" }`, a job merges through a GitHub PR
    instead of a local merge: push → `gh pr create` → CI → failures and
    Request changes go back to the employee as tasks (at most 3 CI rounds) →

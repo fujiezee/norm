@@ -1,5 +1,5 @@
 {
-  "feature": "330-shell-injection-rules",
-  "branch": "fix/shell-injection-rules",
-  "worktree": ".worktree/fix-shell-injection-rules"
+  "feature": "331-finding-regression",
+  "branch": "feat/finding-regression",
+  "worktree": ".worktree/feat-finding-regression"
 }
