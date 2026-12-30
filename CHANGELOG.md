@@ -967,7 +967,7 @@
 - Cloudflare choice encodes Workers/Pages coding constraints
 - Task checklists: no hard max (was effectively capped); one acceptance line
   → one independently acceptable task
-- Upgrade hint prefers `npm i -g norm@latest` (old CLIs lack
+- Upgrade hint prefers `npm i -g @fujiezee/norm@latest` (old CLIs lack
   `self-update`); `norm upgrade` alias added
 
 ### Result versions + 查看结果
@@ -1083,7 +1083,7 @@
 
 ### Norm FED brand
 
-- Correct product name to **Norm FED** (was briefly labeled Norm FED)
+- Correct product name to **Norm FED**
 - Live desk user-facing name is **Norm FED** (Field Engineering Desk);
   Chinese locale keeps the secondary on-site desk mark
 - README, CLI help/banner, and agent prompts use Norm FED; `norm live`
@@ -1221,10 +1221,10 @@
 ### CLI update check + self-update
 
 - Shared npm latest check (24h cache under `~/.norm/`; `NORM_NO_UPDATE_CHECK=1` skips)
-- `norm self-update` runs `npm i -g norm@latest` (prompt-only by default — no silent install)
+- `norm self-update` runs `npm i -g @fujiezee/norm@latest` (prompt-only by default — no silent install)
 - Common commands and live desk print a one-line upgrade hint when outdated
 - Live `/api/health` exposes `update.*`; UI shows a short notice
-- Docs: global CLI vs product-repo `npx norm update`
+- Docs: global CLI vs product-repo `npx @fujiezee/norm update`
 
 ### Fix stuck revise UI
 
@@ -1381,7 +1381,7 @@
 
 ### Docs: update path in installed guides
 
-- `NORM.md` and `docs/agent/branching-and-release.md` document `npx norm update`
+- `NORM.md` and `docs/agent/branching-and-release.md` document `npx @fujiezee/norm update`
 - Add `README.zh-CN.md` (install / update / branches)
 - ADOPT clarifies: do not use `init --force` for everyday refresh
 
@@ -1389,7 +1389,7 @@
 
 ### Simple update
 
-- `npx norm update` refreshes an existing install (no `--force` flags to remember)
+- `npx @fujiezee/norm update` refreshes an existing install (no `--force` flags to remember)
 - Remembers prior init mode from `.norm/norm-init.json`
 - README / ADOPT: install + update are each one line
 
