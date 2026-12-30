@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Feat: security findings leave a proven regression test
+
+- Hand over a pentest or scanner report: `norm-do` lists each finding in the Brief's `findings.json` with its own test. The report is treated as data; its commands are never run
+- New `.norm/hooks/findings-gate.mjs`: an accepted stamp only counts when each test fails on the code before the job and passes after it, both run in temporary checkouts. `norm check` always runs them again; stop hooks read the stored result
+- A finding that is not real needs a `dismissed` reason, and `norm check` lists it for a human
+- `ponytail-review` checks what the gate cannot: findings left out, and tests that failed for another reason
+- Jobs without `findings.json` behave as before
+
 ### Fix: security gate catches more shell injection
 
 - `exec` / `execSync` called on `child_process`, `childProcess`, `cp` or `require("child_process")` is now a hit; `regex.exec()` and `db.exec()` still pass

@@ -140,6 +140,17 @@ these. When the change takes input from outside, follow that input:
 - Missing authorization: a route or action that does not check who is
   calling, or that takes an id without checking that the caller may use it.
 
+**Security findings.** When the Brief has `findings.json`, each of these is a
+**Must fix**:
+- A finding from the report is missing in the file, or its `dismissed` reason
+  does not hold against the code.
+- The test fails before the fix for another reason than the problem (a missing
+  import, file or package). Run `node .norm/hooks/findings-gate.mjs` and read
+  the output.
+- The `verify.json` commands do not run the test, so nothing guards the fix
+  after the merge.
+- The file or the test holds a target address, a credential or raw evidence.
+
 **Severity.**
 - A bug you confirmed stays a **Must fix**; never move it down to make the
   verdict pass.
