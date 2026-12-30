@@ -152,15 +152,20 @@ test("norm check treats an accepted job with a risky added line as not accepted"
   }
 });
 
-test("a secret appended to the gate file is caught", () => {
+test("the gate's own copies pass, current or older; edited copies are caught", () => {
   const dir = jobRepo();
+  const rel = ".norm/hooks/security-gate.mjs";
+  const rules = () => securityStatus(dir).findings.map((f) => f.rule).sort();
   try {
-    write(dir, ".norm/hooks/security-gate.mjs", fs.readFileSync(HOOK, "utf8"));
-    git(dir, "add", "-A");
-    git(dir, "commit", "-qm", "install gate");
-    assert.equal(securityStatus(dir).result, "pass", "unchanged copy is skipped");
-    fs.appendFileSync(path.join(dir, ".norm/hooks/security-gate.mjs"), `// ${AWS}\n`);
-    assert.deepEqual(hits(securityStatus(dir)).filter((h) => h.includes("AWS")).length, 1);
+    // As in a worktree made before `norm update`: an older release's file.
+    for (const copy of [HOOK, path.join(ROOT, "test/fixtures/security-gate-0.27.17.txt")]) {
+      const text = fs.readFileSync(copy, "utf8");
+      write(dir, rel, text);
+      assert.deepEqual(rules(), [], `${copy} unchanged`);
+      write(dir, rel, `${text}// ${AWS}\nspawn(cmd, { shell` + `: true });\n`);
+      const got = rules();
+      assert.ok(got.includes("AWS access key") && got.includes("shell" + ": true"), `${copy} edited: ${got}`);
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -16,15 +16,20 @@
  * No dependencies: this file is copied into product repos by `norm init`.
  */
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Used when the job branch is not one of these; the diff starts at their merge base.
 export const INTEGRATION_BRANCHES = ["develop", "main", "master"];
-// The rule list below matches itself, so an unchanged copy of this file is
-// skipped; an edited copy is scanned like any file (no hiding place).
-const SELF_BYTES = fs.readFileSync(fileURLToPath(import.meta.url));
+// Released copies of this file whose rule list matches itself (0.27.13-0.27.17,
+// 0.27.18); worktrees made before an update still hold them. Exact bytes only:
+// an edited copy is scanned. Labels below are split so that no release needs this again.
+const OLD_COPIES = new Set([
+  "772a1e629d1c29da7c7e702e71a2635daa5c9a92158a1d3a95b436b2a20192dd",
+  "cace2f35ef3f1bf29781a842e728e79cef839ed72f7c8659dbee8c6bd7725979",
+]);
 
 const SECRET_RULES = [
   ["private key", /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----/],
@@ -48,11 +53,11 @@ const SECRET_RULES = [
 ];
 
 const JS_RULES = [
-  ["shell: true", /\bshell:\s*true\b/],
+  ["shell" + ": true", /\bshell:\s*true\b/],
   // A method call counts only on a child_process name: regex.exec() and db.exec() are fine.
   [
-    "exec / execSync (shell)",
-    /(?:(?<![.\w])|\b(?:child_process|childProcess|cp)\.|\brequire\(\s*["'](?:node:)?child_process["']\s*\)\.)exec(?:Sync)?\s*\(/,
+    "exec / execSync" + " (shell)",
+    /(?:(?<![.\w])|\b(?:child_process|childProcess|cp)\.|\brequire\(\s*["'](?:node:)?child_process["']\s*\)\.)(?:exec|execSync)\s*\(/,
   ],
   // A whole plain string literal is fine; a variable, template or "a" + b is not.
   [
@@ -179,7 +184,8 @@ export function scanFiles(repoRoot, files) {
     } catch {
       continue; // deleted in the working tree
     }
-    if (buf.includes(0) || buf.equals(SELF_BYTES)) continue; // binary, or this gate
+    if (buf.includes(0)) continue; // binary
+    if (path.basename(rel) === "security-gate.mjs" && OLD_COPIES.has(createHash("sha256").update(buf).digest("hex"))) continue;
     const lines = buf.toString("utf8").split("\n");
     if (ENV_FILE.test(path.basename(rel)) && (!only || only.size)) {
       const hit = { file: rel, line: 1, rule: "env file committed (add it to .gitignore)" };

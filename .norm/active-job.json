@@ -1,5 +1,5 @@
 {
-  "feature": "333-slim-secure-coding",
-  "branch": "fix/slim-secure-coding",
-  "worktree": ".worktree/fix-slim-secure-coding"
+  "feature": "334-old-gate-copy",
+  "branch": "fix/old-gate-copy",
+  "worktree": ".worktree/fix-old-gate-copy"
 }
