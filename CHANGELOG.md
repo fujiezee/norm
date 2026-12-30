@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.27.18 — 2026-12-30
+
 ### Feat: attacks are listed before coding
 
 - New short always-on rule `secure-coding` for Cursor, Claude Code, Windsurf, Devin, Cline and Continue: list the attacks, build each defense with the feature, test with hostile input. In two small blind comparisons the code was equally safe with and without it; what it adds is a written list a human can check
