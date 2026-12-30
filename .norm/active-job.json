@@ -1,5 +1,5 @@
 {
-  "feature": "329-drop-former-name",
-  "branch": "fix/drop-former-name",
-  "worktree": ".worktree/fix-drop-former-name"
+  "feature": "330-shell-injection-rules",
+  "branch": "fix/shell-injection-rules",
+  "worktree": ".worktree/fix-shell-injection-rules"
 }
