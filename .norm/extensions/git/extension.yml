@@ -6,7 +6,7 @@ extension:
   version: "1.0.0"
   description: "Feature branch creation, numbering (sequential/timestamp), templating, validation, and Git remote detection"
   author: norm-core
-  repository: https://github.com/github/duaer-spec
+  repository: https://github.com/fujiezee/norm
   license: MIT
 
 requires:
