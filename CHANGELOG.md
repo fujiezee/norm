@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.27.19 — 2026-12-30
+
+### Fix: the security gate no longer flags its own older copies
+
+- After `norm update`, the stop hook reads worktrees made before the update and reported their unchanged `security-gate.mjs` as risky code (`shell: true`, `exec`). Released copies now pass by exact content; an edited copy is still scanned
+
 ## 0.27.18 — 2026-12-30
 
 ### Feat: attacks are listed before coding
