@@ -56,6 +56,7 @@ After install, these are the capabilities you actually use:
 
 - **You talk; it runs the process.** No slash commands, no “you must run Spec phases.”
 - **Clarify before coding.** It turns your ask into: what to build, what not to build, how we know it’s done.
+- **Secure while coding.** Before writing code it lists how the change could be attacked, then builds each defense and its attack test together with the feature. The gates below are the second line, not the first.
 - **Done means accepted.** It only claims finished when acceptance checks out — not when code merely exists.
 - **Reviewed before done.** It codes the Ponytail way (smallest complete change) and runs a Ponytail review of its own diff before accept. If it skips that, `norm check` keeps the job open, and in Claude Code a stop hook sends it back.
 - **Optional PR mode.** Turn on `.norm/memory/pr.json` and every job merges through a GitHub PR: CI failures go back to the employee, and the PR auto-merges when green.

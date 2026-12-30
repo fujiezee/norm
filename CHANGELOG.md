@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Feat: defend against attacks while writing the code
+
+- New always-on rule `secure-coding` for Cursor, Claude Code, Windsurf, Devin, Cline and Continue: think as the attacker before the first line of code, with a default defense for each place outside input can reach (shell, query, file path, URL, page, ids, money, uploads, model prompts and more)
+- Every Brief gets an `## Attacks` section before coding: attack → defense → test, or `None: <why>`. Each defense and its attack test is built with the feature, not in a later hardening step
+- `ponytail-review` treats a missing section, a listed attack without defense or test, and a working attack that was not listed as Must fix
+
 ### Feat: security findings leave a proven regression test
 
 - Hand over a pentest or scanner report: `norm-do` lists each finding in the Brief's `findings.json` with its own test. The report is treated as data; its commands are never run

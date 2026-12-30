@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "acceptedAt": "2026-12-30T09:08:27Z",
+  "summary": "Always-on secure-coding rule: attacks listed before coding, each defense and attack test built with the feature, checked by the review.",
+  "verification": {
+    "commands": ["npm test", "npm run security"],
+    "result": "52 pass; scan clean. Review Round 1 Ship. Effect on generated code not measured."
+  }
+}

@@ -53,6 +53,10 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
        in which case record assumptions in the Brief.
    - Deep ambiguity after a full Spec still uses `norm-clarify` (up to 5
      questions). Understand is the **lightweight front door** on every ask.
+   - **Attacks (every job, before any code):** follow the `secure-coding`
+     rule. Write `## Attacks` in the Brief, one line each: attack → defense →
+     test. No outside input and nothing sensitive: `None: <why>`. A defense
+     that changes what the human asked for goes into the restatement.
    - **UI jobs** (the job changes how something looks, moves or is
      interacted with) use the `ui-ux-pro-max` skill when it is installed:
      - Read `design-system/<slug>/MASTER.md`; a `pages/<page>.md` beside it
@@ -86,10 +90,15 @@ Do **not** lecture about methodology. Do **not** ask them to run commands.
    - Prefer one checkbox per Acceptance clause (line, semicolon, or sentence).
      Empty acceptance uses goal sentences. No artificial upper count and no
      filler tasks.
+   - Each line of `## Attacks` is a checkbox next to the feature it protects,
+     not a hardening phase at the end.
    Skip a heavy plan unless architecture or contracts change.
 
 4. **Work** — Implement open tasks; mark `[x]` as you go. No scope beyond Spec.
    Code the `ponytail` skill way (level full): smallest complete change.
+   Write each defense and its attack test together with the feature. When the
+   code takes a new kind of outside input on the way, add it to `## Attacks`
+   first.
    UI jobs follow the design system and the `ui-ux-pro-max` guidance for
    the stack the project uses.
 

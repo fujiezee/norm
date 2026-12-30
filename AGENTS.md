@@ -39,7 +39,12 @@ commands, phase names, or CLI flags.
 3. Briefs live in `.norm/specs/<nnn-slug>/`. Method notes: [`NORM.md`](NORM.md).
 4. **Understand before Work:** restate precise goal / scope / acceptance; if
    the ask is vague, confirm with the human before implementing. Do not jump
-   from a casual sentence to code.
+   from a casual sentence to code. Before coding, list how the change could be
+   attacked under `## Attacks` in the Brief (attack → defense → test, or
+   `None: <why>`), and build each defense and its test with the feature, not
+   after it. Outside input never reaches a shell, query, file path, server-side
+   URL or page unchecked, and every access is authorized on the server. Full
+   rule: `secure-coding` in the host's rules folder.
 5. **Ponytail:** write code the `ponytail` skill way (smallest complete
    change). Before stamping `accepted`, commit, run `ponytail-review` on the
    job diff and save it as `review.md` in the Brief (`Round: N`,
